@@ -361,6 +361,7 @@
     (() => {
       const STORAGE_KEY = 'study_tracker_12w_sync_v2';
       const SYNC_CFG_KEY = 'study_tracker_12w_sync_cfg_v1';
+      const DEFAULT_SYNC_URL = 'https://script.google.com/macros/s/AKfycbzefj0O3RM_R4BuiqwGUBW6iSVBnk433qG80RASOnDA9BKn5bpqYpTj_QSlrJQVpYqK/exec';
       const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1ET8BFiM2OVSCuJ1AyTwa0hoy7OzWIu7cazCHMeWkVro/edit?gid=1907985588#gid=1907985588';
 
       function getTodayISO() {
@@ -551,7 +552,15 @@
         } catch { return createDefaultState(); }
       }
       function loadSyncCfg() {
-        try { return JSON.parse(localStorage.getItem(SYNC_CFG_KEY) || '{}') || {}; } catch { return {}; }
+        try {
+          const raw = localStorage.getItem(SYNC_CFG_KEY);
+          if (!raw) return { url: DEFAULT_SYNC_URL, secret: '' };
+          const parsed = JSON.parse(raw) || {};
+          if (parsed.disabled) return {};
+          return { url: parsed.url || DEFAULT_SYNC_URL, secret: parsed.secret || '' };
+        } catch {
+          return { url: DEFAULT_SYNC_URL, secret: '' };
+        }
       }
 
       let state = loadState();
@@ -1795,7 +1804,7 @@
         syncFeedback.classList.remove('hidden');
       }
       function openSyncModal() {
-        document.getElementById('sync-url-input').value = syncCfg.url || '';
+        document.getElementById('sync-url-input').value = syncCfg.url || DEFAULT_SYNC_URL;
         document.getElementById('sync-secret-input').value = syncCfg.secret || '';
         syncFeedback.classList.add('hidden');
         syncBackdrop.classList.remove('hidden');
@@ -1816,7 +1825,7 @@
         showSyncFeedback(ok ? 'Đã kéo dữ liệu mới nhất từ Google Sheet!' : `Lỗi: ${syncRuntime.lastError}`, ok ? 'success' : 'error');
       });
       document.getElementById('sync-disconnect-btn').addEventListener('click', () => {
-        syncCfg = {}; saveSyncCfg();
+        syncCfg = { disabled: true }; saveSyncCfg();
         syncRuntime = { status: 'disconnected', lastSync: null, inFlight: 0, lastError: '' };
         renderSyncIndicators();
         showSyncFeedback('Đã ngắt kết nối Google Sheet.', 'neutral');
