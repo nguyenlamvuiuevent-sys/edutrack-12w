@@ -1,0 +1,1913 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>12-Week Study Tracker — Eduplex Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif']
+          },
+          colors: {
+            ink: '#141519',
+            canvas: '#F7F8FA',
+            limepulse: '#BEF264',
+            limebright: '#C4F15B',
+            line: '#EEF0F4'
+          },
+          boxShadow: {
+            soft: '0 2px 12px -2px rgba(20, 21, 25, 0.04), 0 1px 3px rgba(20, 21, 25, 0.03)',
+            float: '0 10px 28px -6px rgba(20, 21, 25, 0.16)'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html {
+      font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #F7F8FA;
+      color: #141519;
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100dvh;
+    }
+    ::selection {
+      background: #BEF264;
+      color: #141519;
+    }
+    input, textarea, select, button { font: inherit; }
+    input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible {
+      outline: 2px solid #141519;
+      outline-offset: 2px;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .edu-card {
+      background: #FFFFFF;
+      border: 1px solid #EEF0F4;
+      border-radius: 22px;
+      box-shadow: 0 2px 12px -2px rgba(20, 21, 25, 0.04), 0 1px 3px rgba(20, 21, 25, 0.025);
+    }
+    .edu-sidebar-item {
+      color: #9CA3AF;
+      transition: background-color 150ms ease, color 150ms ease, transform 150ms ease;
+    }
+    .edu-sidebar-item:hover {
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.07);
+    }
+    .edu-sidebar-item[aria-current="page"] {
+      background: #BEF264;
+      color: #141519;
+      font-weight: 700;
+    }
+    .edu-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 1.5px solid #D5DAE2;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms ease, border-color 140ms ease;
+      flex-shrink: 0;
+      background: #FFFFFF;
+    }
+    .edu-check:active { transform: scale(0.92); }
+    .edu-check[data-checked="true"][data-kind="plan"] {
+      background: #141519;
+      border-color: #141519;
+      color: #BEF264;
+    }
+    .edu-check[data-checked="true"][data-kind="reality"],
+    .edu-check[data-checked="true"][data-kind="habit"] {
+      background: #BEF264;
+      border-color: #A3E635;
+      color: #141519;
+    }
+    .badge-completed { background: #E9FCEB; color: #166534; }
+    .badge-progress { background: #EEF2FF; color: #3730A3; }
+    .badge-upcoming { background: #FFF4E5; color: #9A3412; }
+    .badge-missed { background: #FEE2E2; color: #991B1B; }
+    .badge-neutral { background: #F1F5F9; color: #475569; }
+    .pastel-g1 { background: #F3E8FF; color: #6B21A8; }
+    .pastel-g2 { background: #E0F2FE; color: #0369A1; }
+    .pastel-g3 { background: #DCFCE7; color: #15803D; }
+    .pastel-amber { background: #FEF3C7; color: #B45309; }
+    .thin-scroll::-webkit-scrollbar { height: 7px; width: 7px; }
+    .thin-scroll::-webkit-scrollbar-track { background: transparent; }
+    .thin-scroll::-webkit-scrollbar-thumb { background: rgba(20, 21, 25, 0.16); border-radius: 999px; }
+    .sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 5;
+      background: #FFFFFF;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .animate-spin-slow { animation: spin 1s linear infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <div id="app" class="min-h-dvh flex bg-[#F7F8FA] text-[#141519]">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="mobile-nav-backdrop" class="hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-[1px] lg:hidden" aria-hidden="true"></div>
+
+    <!-- COLUMN 1: LEFT DARK SIDEBAR (#141519) -->
+    <aside id="left-sidebar" aria-label="Thanh điều hướng chính"
+      class="fixed lg:sticky top-0 left-0 z-50 lg:z-20 h-dvh w-[248px] shrink-0 bg-[#141519] text-white flex flex-col justify-between p-5 transition-transform duration-200 -translate-x-full lg:translate-x-0">
+      <div class="space-y-7">
+        <!-- Brand Logo -->
+        <div class="flex items-center justify-between gap-2 px-1">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-[#BEF264] text-[#141519] flex items-center justify-center shrink-0">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                <path d="m9 10 2 2 4-4"/>
+              </svg>
+            </div>
+            <div>
+              <div class="text-[16px] font-bold tracking-tight leading-tight text-white">EduTrack 12W</div>
+              <div class="text-[11px] text-[#8E93A2] font-medium">12-Week Study OS</div>
+            </div>
+          </div>
+          <button id="mobile-nav-close" type="button" aria-label="Đóng menu" class="lg:hidden w-8 h-8 rounded-xl bg-white/10 text-white flex items-center justify-center cursor-pointer">&times;</button>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="space-y-1.5" role="tablist" aria-label="Chuyển màn hình">
+          <button type="button" data-nav-tab="dashboard" aria-current="page" class="edu-sidebar-item w-full flex items-center gap-3 px-4 py-3 rounded-full text-[13.5px] font-medium cursor-pointer text-left">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span>Tổng quan</span>
+          </button>
+          <button type="button" data-nav-tab="today" class="edu-sidebar-item w-full flex items-center gap-3 px-4 py-3 rounded-full text-[13.5px] font-medium cursor-pointer text-left">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span>Hôm nay &amp; Nhật ký</span>
+          </button>
+          <button type="button" data-nav-tab="matrix" class="edu-sidebar-item w-full flex items-center gap-3 px-4 py-3 rounded-full text-[13.5px] font-medium cursor-pointer text-left">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>
+            <span>Ma trận 12 tuần</span>
+          </button>
+          <button type="button" data-nav-tab="monthly" class="edu-sidebar-item w-full flex items-center gap-3 px-4 py-3 rounded-full text-[13.5px] font-medium cursor-pointer text-left">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            <span>Lịch tháng</span>
+          </button>
+          <button type="button" data-nav-tab="analytics" class="edu-sidebar-item w-full flex items-center gap-3 px-4 py-3 rounded-full text-[13.5px] font-medium cursor-pointer text-left">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg>
+            <span>Tổng kết &amp; Dữ liệu</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Bottom Standout Lime/Dark Quick Action Card -->
+      <div class="rounded-[22px] bg-[#1F2128] border border-white/10 p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-white">
+            <span id="sidebar-sync-dot" class="w-2 h-2 rounded-full bg-[#9CA3AF]"></span>
+            <span id="sidebar-sync-title">Google Sheets</span>
+          </span>
+          <span id="sidebar-week-pill" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#BEF264]/15 text-[#BEF264] tabular-nums">W1/12</span>
+        </div>
+        <p id="sidebar-sync-desc" class="text-xs text-[#9CA3AF] leading-relaxed">
+          Kết nối Apps Script để đồng bộ 2 chiều ngay khi tick bài học.
+        </p>
+        <div class="flex items-center gap-2">
+          <button id="sidebar-sync-btn" type="button" class="flex-1 py-2.5 px-3 rounded-full bg-[#BEF264] hover:bg-[#C4F15B] text-[#141519] text-xs font-bold cursor-pointer transition-colors">
+            Kết nối Sheet
+          </button>
+          <button id="sidebar-pull-btn" type="button" title="Kéo dữ liệu mới nhất từ Sheet" aria-label="Kéo dữ liệu mới nhất từ Sheet" class="hidden w-9 h-9 rounded-full bg-white/10 hover:bg-white/15 text-white items-center justify-center cursor-pointer shrink-0">
+            <svg id="sidebar-pull-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- COLUMNS 2 + 3 WRAPPER -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Top Header inside Light Canvas -->
+      <header class="sticky top-0 z-20 bg-[#F7F8FA]/95 backdrop-blur-sm border-b border-[#EEF0F4] px-4 sm:px-6 lg:px-7 py-3.5">
+        <div class="max-w-[1440px] mx-auto flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <button id="mobile-nav-open" type="button" aria-label="Mở menu điều hướng" class="lg:hidden w-10 h-10 rounded-2xl bg-white border border-[#EEF0F4] flex items-center justify-center text-[#141519] cursor-pointer shrink-0">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+            </button>
+            <div class="min-w-0">
+              <h1 id="page-title" class="text-lg sm:text-[21px] font-bold tracking-tight text-[#141519] truncate leading-tight">Xin chào, sẵn sàng học hôm nay!</h1>
+              <p id="page-subtitle" class="text-xs text-[#64748B] truncate">Slow is fine, as long as you don't stop · Tuần 1 (14/12 – 20/12)</p>
+            </div>
+          </div>
+
+          <!-- Search + Quick Sync + Avatar -->
+          <div class="flex items-center gap-2.5 shrink-0">
+            <div class="relative hidden sm:block w-52 xl:w-64">
+              <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8] pointer-events-none" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="global-search" type="search" placeholder="Tìm thói quen, mục tiêu..."
+                class="w-full pl-9 pr-3.5 py-2 rounded-full bg-white border border-[#EEF0F4] text-xs text-[#141519] placeholder:text-[#94A3B8] shadow-soft min-h-[40px]" />
+            </div>
+
+            <button id="header-sync-pill" type="button" class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-white border border-[#EEF0F4] text-xs font-semibold text-[#141519] hover:border-[#141519]/30 cursor-pointer shadow-soft min-h-[40px]">
+              <span id="header-sync-dot" class="w-2 h-2 rounded-full bg-[#94A3B8]"></span>
+              <span id="header-sync-text">Chưa sync</span>
+            </button>
+
+            <a href="https://docs.google.com/spreadsheets/d/1ET8BFiM2OVSCuJ1AyTwa0hoy7OzWIu7cazCHMeWkVro/edit?gid=1907985588#gid=1907985588" target="_blank" rel="noopener noreferrer" title="Mở Google Sheet gốc"
+              class="flex items-center gap-2 pl-1.5 pr-3 py-1.5 rounded-full bg-white border border-[#EEF0F4] shadow-soft hover:border-[#141519]/25 transition-colors">
+              <div class="w-8 h-8 rounded-full bg-[#141519] text-[#BEF264] font-bold text-xs flex items-center justify-center">LV</div>
+              <div class="hidden xl:block text-left leading-tight">
+                <div class="text-xs font-bold text-[#141519]">12W Tracker</div>
+                <div class="text-[11px] text-[#64748B]">Mở Sheet gốc</div>
+              </div>
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main 2-Part Body (Center Main Workspace + Right Widgets Column) -->
+      <div class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-7 py-5 grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <!-- COLUMN 2: CENTER MAIN WORKSPACE -->
+        <main id="main-workspace" class="xl:col-span-8 2xl:col-span-9 min-w-0 space-y-5">
+          <section id="view-dashboard" class="space-y-5"></section>
+          <section id="view-today" class="hidden space-y-5"></section>
+          <section id="view-matrix" class="hidden space-y-5"></section>
+          <section id="view-monthly" class="hidden space-y-5"></section>
+          <section id="view-analytics" class="hidden space-y-5"></section>
+        </main>
+
+        <!-- COLUMN 3: RIGHT WIDGETS & UTILITIES -->
+        <aside id="right-widgets" aria-label="Tiện ích học tập và lịch" class="xl:col-span-4 2xl:col-span-3 space-y-5">
+          <!-- Widget 1: Dark Banner Card (#141519) with Lime CTA -> Live Parroto/Study Focus Timer -->
+          <div class="rounded-[24px] bg-[#141519] text-white p-5 space-y-4 shadow-float relative overflow-hidden">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-[#BEF264] text-[11px] font-semibold">
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#BEF264]"></span>
+                  Phiên học tập trung
+                </span>
+                <h2 id="banner-timer-label" class="text-[15px] font-bold mt-2 leading-snug">Parroto Speaking (30p)</h2>
+              </div>
+              <div id="banner-timer-clock" class="text-[28px] font-extrabold tracking-tight tabular-nums text-[#BEF264] leading-none pt-1">30:00</div>
+            </div>
+
+            <div class="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+              <div id="banner-timer-bar" class="h-full rounded-full bg-[#BEF264] transition-all duration-300" style="width:0%"></div>
+            </div>
+
+            <div class="grid grid-cols-4 gap-1.5">
+              <button type="button" data-timer-preset="30" data-timer-label="Parroto Speaking (30p)" class="timer-preset-btn py-1.5 rounded-xl text-xs font-semibold cursor-pointer transition-colors bg-[#BEF264]/20 text-[#BEF264]">30p</button>
+              <button type="button" data-timer-preset="25" data-timer-label="Pomodoro sâu (25p)" class="timer-preset-btn py-1.5 rounded-xl text-xs font-semibold cursor-pointer transition-colors bg-white/10 text-[#CBD5E1] hover:bg-white/15">25p</button>
+              <button type="button" data-timer-preset="10" data-timer-label="Thuyết trình thử (10p)" class="timer-preset-btn py-1.5 rounded-xl text-xs font-semibold cursor-pointer transition-colors bg-white/10 text-[#CBD5E1] hover:bg-white/15">10p</button>
+              <button type="button" data-timer-preset="5" data-timer-label="Quay video ống kính (5p)" class="timer-preset-btn py-1.5 rounded-xl text-xs font-semibold cursor-pointer transition-colors bg-white/10 text-[#CBD5E1] hover:bg-white/15">5p</button>
+            </div>
+
+            <div class="flex items-center gap-2 pt-0.5">
+              <button id="banner-timer-toggle" type="button" class="flex-1 py-2.5 px-4 rounded-full bg-[#BEF264] hover:bg-[#C4F15B] text-[#141519] text-xs font-bold cursor-pointer transition-colors">
+                Bắt đầu học ngay
+              </button>
+              <button id="banner-timer-reset" type="button" aria-label="Đặt lại đồng hồ" class="py-2.5 px-3.5 rounded-full bg-white/10 hover:bg-white/15 text-white text-xs font-semibold cursor-pointer">
+                Đặt lại
+              </button>
+            </div>
+          </div>
+
+          <!-- Widget 2: Compact Monthly Mini Calendar (Lime Highlight on Selected Day) -->
+          <div id="mini-calendar-widget" class="edu-card p-5 space-y-3.5"></div>
+
+          <!-- Widget 3: Compact Tasks & Quick Status Notes -->
+          <div id="right-tasks-widget" class="edu-card p-5 space-y-3.5"></div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- Slide-over Day Editor Drawer -->
+    <div id="day-drawer-backdrop" class="hidden fixed inset-0 z-40 bg-black/45 backdrop-blur-[1px]" aria-hidden="true"></div>
+    <aside id="day-drawer" class="hidden fixed top-0 right-0 z-50 h-dvh w-full max-w-md bg-[#F7F8FA] border-l border-[#EEF0F4] shadow-2xl flex flex-col" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <div class="px-5 py-4 bg-white border-b border-[#EEF0F4] flex items-center justify-between gap-3">
+        <div>
+          <h2 id="drawer-title" class="text-base font-bold text-[#141519]">Chi tiết ngày</h2>
+          <p id="drawer-subtitle" class="text-xs text-[#64748B]"></p>
+        </div>
+        <button id="drawer-close" type="button" aria-label="Đóng bảng chi tiết ngày" class="w-9 h-9 rounded-full bg-[#F7F8FA] border border-[#EEF0F4] flex items-center justify-center text-[#475569] hover:text-[#141519] cursor-pointer">&times;</button>
+      </div>
+      <div id="drawer-body" class="flex-1 overflow-y-auto p-5 space-y-4"></div>
+    </aside>
+
+    <!-- Google Sheets 2-Way Sync Modal -->
+    <div id="sync-modal-backdrop" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+      <div id="sync-modal" role="dialog" aria-modal="true" aria-labelledby="sync-modal-title" class="edu-card w-full max-w-lg p-6 space-y-4 shadow-2xl">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h2 id="sync-modal-title" class="text-base font-bold text-[#141519]">Đồng bộ 2 chiều với Google Sheets</h2>
+            <p class="text-xs text-[#64748B] mt-0.5">Mọi thao tác tick Plan, Reality, Thói quen nhỏ, Trạng thái và Nhật ký sẽ tự ghi về đúng Sheet của bạn.</p>
+          </div>
+          <button id="sync-modal-close" type="button" aria-label="Đóng cài đặt đồng bộ" class="w-8 h-8 rounded-full bg-[#F7F8FA] border border-[#EEF0F4] flex items-center justify-center text-[#475569] hover:text-[#141519] cursor-pointer">&times;</button>
+        </div>
+
+        <form id="sync-config-form" class="space-y-3">
+          <div class="space-y-1">
+            <label for="sync-url-input" class="block text-xs font-semibold text-[#141519]">Apps Script Web App URL</label>
+            <input id="sync-url-input" name="url" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+              class="w-full px-3.5 py-2.5 rounded-2xl border border-[#E2E8F0] bg-[#F7F8FA] text-xs text-[#141519] placeholder:text-[#94A3B8] min-h-[42px]" />
+            <p class="text-xs text-[#64748B]">Dán URL nhận được sau khi Deploy file <code>SyncAPI.gs</code> trên Google Sheet.</p>
+          </div>
+          <div class="space-y-1">
+            <label for="sync-secret-input" class="block text-xs font-semibold text-[#141519]">Mã PIN bảo mật (tùy chọn — khớp <code>SYNC_SECRET</code>)</label>
+            <input id="sync-secret-input" name="secret" type="password" placeholder="Để trống nếu chưa đặt SYNC_SECRET"
+              class="w-full px-3.5 py-2.5 rounded-2xl border border-[#E2E8F0] bg-[#F7F8FA] text-xs text-[#141519] placeholder:text-[#94A3B8] min-h-[40px]" />
+          </div>
+          <div id="sync-modal-feedback" class="hidden text-xs p-3 rounded-2xl border"></div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+            <div class="flex items-center gap-2">
+              <button type="submit" id="sync-save-btn" class="px-4 py-2.5 rounded-full bg-[#141519] text-[#BEF264] text-xs font-bold hover:opacity-90 cursor-pointer min-h-[40px]">
+                Kiểm tra &amp; Kết nối
+              </button>
+              <button type="button" id="sync-pull-now-btn" class="px-3.5 py-2.5 rounded-full bg-[#F7F8FA] border border-[#E2E8F0] text-xs font-semibold text-[#141519] hover:border-[#141519]/30 cursor-pointer min-h-[40px]">
+                Kéo dữ liệu ngay
+              </button>
+            </div>
+            <button type="button" id="sync-disconnect-btn" class="px-3 py-2 rounded-full text-xs font-semibold text-[#B91C1C] hover:bg-[#FEE2E2] cursor-pointer">
+              Ngắt kết nối
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Toast Region -->
+    <div id="toast-region" aria-live="polite" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'study_tracker_12w_sync_v2';
+      const SYNC_CFG_KEY = 'study_tracker_12w_sync_cfg_v1';
+      const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1ET8BFiM2OVSCuJ1AyTwa0hoy7OzWIu7cazCHMeWkVro/edit?gid=1907985588#gid=1907985588';
+
+      function getTodayISO() {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      }
+      const TODAY_ISO = getTodayISO();
+
+      const GOAL_META = [
+        {
+          id: 'g1',
+          short: 'Tiếng Anh & Ống kính',
+          priority: 'Ưu tiên #1',
+          title: 'Nói tiếng Anh thành thạo & Tự tin thuyết trình trước ống kính',
+          pastel: 'pastel-g1',
+          icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>'
+        },
+        {
+          id: 'g2',
+          short: 'Thực tập & Sự nghiệp',
+          priority: 'Ưu tiên #2',
+          title: 'Có được việc làm thực tập tuyệt vời',
+          pastel: 'pastel-g2',
+          icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>'
+        },
+        {
+          id: 'g3',
+          short: 'Sống Healthy',
+          priority: 'Nền tảng',
+          title: 'Sống Healthy (Tập luyện – Ngủ đủ – Ăn đủ)',
+          pastel: 'pastel-g3',
+          icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>'
+        }
+      ];
+
+      function emptyWeeks(w1Plan = false) {
+        return Array.from({ length: 12 }, (_, idx) => ({ plan: idx === 0 ? w1Plan : false, reality: false }));
+      }
+
+      function createDefaultState() {
+        return {
+          startDate: '2026-12-14',
+          activeTab: 'dashboard',
+          selectedDate: TODAY_ISO,
+          selectedWeek: 1,
+          selectedMonth: '2026-12',
+          miniCalMonth: '2026-12',
+          goalFilter: 'all',
+          searchQuery: '',
+          studyMinutesByDate: {},
+          actions: [
+            { id: 'row-3', sheetRow: 3, goalId: 'g1', title: 'Luyện Speaking phản xạ & phát âm trên Parroto (tối thiểu 4-5 buổi/tuần, 30p/buổi)', due: 'Each week', weeks: emptyWeeks(true) },
+            { id: 'row-4', sheetRow: 4, goalId: 'g1', title: 'Shadowing + ôn cụm từ giao tiếp trên Anki / Vocab Review (tối thiểu 4 buổi/tuần)', due: 'Each week', weeks: emptyWeeks(false) },
+            { id: 'row-5', sheetRow: 5, goalId: 'g1', title: 'Quay 1 video nói tiếng Anh / thuyết trình 3-5 phút trước ống kính (luyện ánh mắt, cử chỉ tay, tốc độ) & ghi 2 lỗi cần sửa', due: 'Each week', weeks: emptyWeeks(true) },
+            { id: 'row-6', sheetRow: 6, goalId: 'g1', title: 'Hoàn thành 12 chủ đề nói & trình bày ngắn (giới thiệu bản thân, Logistics/Supply Chain, Media & câu hỏi STAR)', due: 'Week 6', weeks: emptyWeeks(false) },
+            { id: 'row-7', sheetRow: 7, goalId: 'g1', title: 'Thuyết trình thử 10 phút trước nhóm bạn / lớp / đồng nghiệp LITS & nhận góp ý thực tế', due: 'Week 8', weeks: emptyWeeks(true) },
+            { id: 'row-8', sheetRow: 8, goalId: 'g1', title: 'Quay 1 video hoàn chỉnh 5 phút không dùng script (giới thiệu bản thân + dự án) & 1 buổi thuyết trình trước đám đông', due: 'Week 12', weeks: emptyWeeks(true) },
+            { id: 'row-11', sheetRow: 11, goalId: 'g2', title: 'Hoàn thiện CV chuẩn ATS (Anh/Việt), cập nhật Portfolio & lập list 25 công ty mục tiêu', due: 'Week 3', weeks: emptyWeeks(true) },
+            { id: 'row-12', sheetRow: 12, goalId: 'g2', title: 'Gửi hồ sơ ứng tuyển có chọn lọc + chỉnh Cover Letter theo JD (3-5 công ty/tuần)', due: 'Each week', weeks: emptyWeeks(false) },
+            { id: 'row-13', sheetRow: 13, goalId: 'g2', title: 'Ôn kiến thức chuyên ngành (Logistics, Excel/R, case study) + luyện Mock Interview song ngữ 1 buổi/tuần', due: 'Each week', weeks: emptyWeeks(false) },
+            { id: 'row-14', sheetRow: 14, goalId: 'g2', title: 'Tham gia phỏng vấn thực tế, ghi chép rút kinh nghiệm sau từng vòng & chốt Offer thực tập phù hợp', due: 'Week 12', weeks: emptyWeeks(false) },
+            { id: 'row-19', sheetRow: 19, goalId: 'g3', title: 'Tập luyện thể thao đều đặn (chạy bộ / gym / cầu lông) tối thiểu 2 buổi/tuần', due: 'Each week', weeks: emptyWeeks(true) },
+            { id: 'row-20', sheetRow: 20, goalId: 'g3', title: 'Ngủ đủ giấc (7-8 tiếng/đêm, hạn chế thức khuya sau 23h30) ít nhất 5 đêm/tuần', due: 'Each week', weeks: emptyWeeks(true) },
+            { id: 'row-21', sheetRow: 21, goalId: 'g3', title: 'Ăn uống đủ bữa, đủ đạm & uống đủ 2L nước/ngày (hạn chế bỏ bữa sáng/tối khi chạy lịch)', due: 'Each week', weeks: emptyWeeks(true) }
+          ],
+          days: {
+            '2026-12-14': {
+              habits: [
+                { id: 'h14-1', text: 'Parroto Speaking (30p)', goalId: 'g1', done: false },
+                { id: 'h14-2', text: 'Tìm hiểu ngành mình muốn apply CV/Portfolio & list công ty', goalId: 'g2', done: false },
+                { id: 'h14-3', text: 'Ăn đủ bữa + 2L nước + Ngủ sớm', goalId: 'g3', done: false }
+              ],
+              links: [], status: '', journal: '', journalHint: 'Ghi nhanh điểm hay/lỗi sau buổi nói & giấc ngủ'
+            },
+            '2026-12-15': {
+              habits: [
+                { id: 'h15-1', text: 'Parroto Speaking (30p)', goalId: 'g1', done: false },
+                { id: 'h15-2', text: 'Tập thể thao buổi 1 (chạy / gym / cầu lông)', goalId: 'g3', done: false },
+                { id: 'h15-3', text: 'Ăn đủ bữa + 2L nước + Ngủ sớm', goalId: 'g3', done: false }
+              ],
+              links: [], status: '', journal: '', journalHint: 'Ghi cảm nhận thể lực & phản xạ nói'
+            },
+            '2026-12-16': {
+              habits: [
+                { id: 'h16-1', text: 'Parroto Speaking (30p)', goalId: 'g1', done: false },
+                { id: 'h16-2', text: 'Thuyết trình thử 10p / chia sẻ trước nhóm hoặc đồng nghiệp LITS & xin góp ý', goalId: 'g1', done: false },
+                { id: 'h16-3', text: 'Ăn đủ bữa + 2L nước + Ngủ sớm', goalId: 'g3', done: false }
+              ],
+              links: [], status: '', journal: '', journalHint: 'Ghi feedback nhận được sau buổi nói thử'
+            },
+            '2026-12-17': {
+              habits: [
+                { id: 'h17-1', text: 'Parroto Speaking (30p)', goalId: 'g1', done: false },
+                { id: 'h17-2', text: 'Chốt CV chuẩn ATS & list 25 công ty mục tiêu', goalId: 'g2', done: false },
+                { id: 'h17-3', text: 'Ăn đủ bữa + 2L nước + Ngủ sớm', goalId: 'g3', done: false }
+              ],
+              links: [], status: '', journal: '', journalHint: 'Ghi số công ty đã chốt trong list'
+            },
+            '2026-12-18': {
+              habits: [
+                { id: 'h18-1', text: 'Parroto Speaking (30p)', goalId: 'g1', done: false },
+                { id: 'h18-2', text: 'Tập thể thao buổi 2', goalId: 'g3', done: false },
+                { id: 'h18-3', text: 'Ăn đủ bữa + 2L nước + Ngủ sớm', goalId: 'g3', done: false }
+              ],
+              links: [], status: '', journal: '', journalHint: 'Ghi năng lượng trong ngày & mức độ ngủ đủ'
+            },
+            '2026-12-19': {
+              habits: [
+                { id: 'h19-1', text: 'Quay video nói tiếng Anh/thuyết trình 3–5p trước ống kính & ghi 2 lỗi', goalId: 'g1', done: false },
+                { id: 'h19-2', text: 'Ăn đủ bữa + 2L nước', goalId: 'g3', done: false }
+              ],
+              links: [], status: '', journal: '', journalHint: 'Ghi 2 lỗi ánh mắt / cử chỉ / tốc độ từ video'
+            },
+            '2026-12-20': {
+              habits: [
+                { id: 'h20-1', text: 'Chốt bản nháp bài nói/video 5p không script', goalId: 'g1', done: false },
+                { id: 'h20-2', text: 'Tổng kết tuần & lên Plan tuần mới', goalId: 'g2', done: false }
+              ],
+              links: [], status: '', journal: '', journalHint: 'Ghi kết quả đạt được trong tuần 14/12–20/12'
+            }
+          },
+          finalMeasure: { g1: '', g2: '', g3: '' }
+        };
+      }
+
+      // ---- Date Utils ----
+      function parseISO(iso) { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); }
+      function toISO(date) { return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; }
+      function addDays(iso, delta) { const dt = parseISO(iso); dt.setDate(dt.getDate() + delta); return toISO(dt); }
+      function formatDM(iso) { const [, m, d] = iso.split('-'); return `${d}/${m}`; }
+      function formatDMY(iso) { const [y, m, d] = iso.split('-'); return `${d}/${m}/${y}`; }
+      function getWeekdayLabel(iso) { return ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][parseISO(iso).getDay()]; }
+      function getWeekdayFull(iso) { return ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'][parseISO(iso).getDay()]; }
+      function getWeekRange(startDateIso, weekIndex0) {
+        const start = addDays(startDateIso, weekIndex0 * 7);
+        const end = addDays(start, 6);
+        return { start, end, dates: Array.from({ length: 7 }, (_, i) => addDays(start, i)), label: `${formatDM(start)} – ${formatDM(end)}` };
+      }
+      function getWeekIndexForDate(startDateIso, dateIso) {
+        const diff = Math.floor((parseISO(dateIso) - parseISO(startDateIso)) / 86400000);
+        if (diff < 0 || diff >= 84) return -1;
+        return Math.floor(diff / 7);
+      }
+      function getMonthWeeks(year, month1) {
+        const first = new Date(year, month1 - 1, 1);
+        const last = new Date(year, month1, 0);
+        const dow = first.getDay();
+        const gridStart = new Date(year, month1 - 1, 1 + (dow === 0 ? -6 : 1 - dow));
+        const weeks = [];
+        let cursor = new Date(gridStart);
+        while (cursor <= last || weeks.length < 4) {
+          const days = [];
+          for (let i = 0; i < 7; i++) { days.push(toISO(cursor)); cursor.setDate(cursor.getDate() + 1); }
+          weeks.push(days);
+          if (cursor > last) break;
+        }
+        return { weeks, daysInMonth: last.getDate() };
+      }
+      function shiftMonthKey(ym, delta) {
+        const [y, m] = ym.split('-').map(Number);
+        const dt = new Date(y, m - 1 + delta, 1);
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+      }
+      function formatMonthLabel(ym) {
+        const [y, m] = ym.split('-').map(Number);
+        return `Tháng ${m}, ${y}`;
+      }
+
+      // ---- Persistence & State ----
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          const def = createDefaultState();
+          const merged = {
+            ...def,
+            ...parsed,
+            finalMeasure: { ...def.finalMeasure, ...(parsed.finalMeasure || {}) },
+            studyMinutesByDate: parsed.studyMinutesByDate || {},
+            searchQuery: ''
+          };
+          if (!['dashboard', 'today', 'matrix', 'monthly', 'analytics'].includes(merged.activeTab)) {
+            merged.activeTab = 'dashboard';
+          }
+          if (!merged.miniCalMonth) merged.miniCalMonth = merged.selectedDate.slice(0, 7);
+          return merged;
+        } catch { return createDefaultState(); }
+      }
+      function loadSyncCfg() {
+        try { return JSON.parse(localStorage.getItem(SYNC_CFG_KEY) || '{}') || {}; } catch { return {}; }
+      }
+
+      let state = loadState();
+      let syncCfg = loadSyncCfg();
+      let syncRuntime = { status: syncCfg.url ? 'connected' : 'disconnected', lastSync: null, inFlight: 0, lastError: '' };
+      let drawerDateIso = null;
+      let chartHoveredWeek = null;
+
+      const initWIdx = getWeekIndexForDate(state.startDate, state.selectedDate);
+      if (initWIdx >= 0) state.selectedWeek = initWIdx + 1;
+
+      const timer = { presetMinutes: 30, presetLabel: 'Parroto Speaking (30p)', remainingSec: 1800, running: false, intervalId: null };
+
+      function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
+      function saveSyncCfg() { try { localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncCfg)); } catch {} }
+      function ensureDay(iso) {
+        if (!state.days[iso]) state.days[iso] = { habits: [], links: [], status: '', journal: '', journalHint: '' };
+        return state.days[iso];
+      }
+      function escapeHtml(str) {
+        return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      // ---- 2-Way Google Sheets Sync Engine (100% preserved) ----
+      function nowHHMM() {
+        const d = new Date();
+        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      }
+
+      function renderSyncIndicators() {
+        const sDot = document.getElementById('sidebar-sync-dot');
+        const sTitle = document.getElementById('sidebar-sync-title');
+        const sDesc = document.getElementById('sidebar-sync-desc');
+        const sBtn = document.getElementById('sidebar-sync-btn');
+        const sPull = document.getElementById('sidebar-pull-btn');
+        const sPullIcon = document.getElementById('sidebar-pull-icon');
+        const hDot = document.getElementById('header-sync-dot');
+        const hText = document.getElementById('header-sync-text');
+
+        if (!syncCfg.url) {
+          sDot.className = 'w-2 h-2 rounded-full bg-[#9CA3AF]';
+          sTitle.textContent = 'Google Sheets';
+          sDesc.textContent = 'Kết nối Apps Script để đồng bộ 2 chiều ngay khi tick bài học.';
+          sBtn.textContent = 'Kết nối Sheet';
+          sPull.classList.add('hidden');
+          sPull.classList.remove('flex');
+          hDot.className = 'w-2 h-2 rounded-full bg-[#94A3B8]';
+          hText.textContent = 'Kết nối Sheet';
+          return;
+        }
+
+        sPull.classList.remove('hidden');
+        sPull.classList.add('flex');
+
+        if (syncRuntime.inFlight > 0) {
+          sDot.className = 'w-2 h-2 rounded-full bg-[#BEF264]';
+          sTitle.textContent = 'Đang đồng bộ...';
+          sDesc.textContent = 'Đang gửi cập nhật trực tiếp lên 12-Week Tracker.';
+          sBtn.textContent = 'Cài đặt';
+          sPullIcon.classList.add('animate-spin-slow');
+          hDot.className = 'w-2 h-2 rounded-full bg-[#65A30D]';
+          hText.textContent = 'Đang sync...';
+        } else if (syncRuntime.status === 'error') {
+          sDot.className = 'w-2 h-2 rounded-full bg-[#F87171]';
+          sTitle.textContent = 'Lỗi kết nối';
+          sDesc.textContent = syncRuntime.lastError || 'Không thể kết nối tới Apps Script.';
+          sBtn.textContent = 'Kiểm tra lại';
+          sPullIcon.classList.remove('animate-spin-slow');
+          hDot.className = 'w-2 h-2 rounded-full bg-[#DC2626]';
+          hText.textContent = 'Lỗi sync';
+        } else {
+          sDot.className = 'w-2 h-2 rounded-full bg-[#BEF264]';
+          sTitle.textContent = 'Đã đồng bộ 2 chiều';
+          sDesc.textContent = syncRuntime.lastSync ? `Cập nhật gần nhất lúc ${syncRuntime.lastSync}.` : 'Đang kết nối sẵn sàng với Google Sheet.';
+          sBtn.textContent = 'Cấu hình Sheet';
+          sPullIcon.classList.remove('animate-spin-slow');
+          hDot.className = 'w-2 h-2 rounded-full bg-[#16A34A]';
+          hText.textContent = syncRuntime.lastSync ? `Đã sync ${syncRuntime.lastSync}` : 'Đã kết nối';
+        }
+      }
+
+      async function pushToSheet(payload) {
+        if (!syncCfg.url) return null;
+        syncRuntime.inFlight++;
+        renderSyncIndicators();
+        try {
+          const res = await fetch(syncCfg.url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ ...payload, secret: syncCfg.secret || '' })
+          });
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error || 'Sheet từ chối cập nhật');
+          syncRuntime.status = 'connected';
+          syncRuntime.lastSync = nowHHMM();
+          syncRuntime.lastError = '';
+          return data;
+        } catch (err) {
+          syncRuntime.status = 'error';
+          syncRuntime.lastError = String(err.message || err);
+          showToast(`Chưa đẩy được lên Sheet: ${syncRuntime.lastError}`, 'Thử lại', () => pushToSheet(payload));
+          return null;
+        } finally {
+          syncRuntime.inFlight = Math.max(0, syncRuntime.inFlight - 1);
+          renderSyncIndicators();
+        }
+      }
+
+      async function pullFromSheet(silent = false) {
+        if (!syncCfg.url) return false;
+        syncRuntime.inFlight++;
+        renderSyncIndicators();
+        try {
+          const u = new URL(syncCfg.url);
+          if (syncCfg.secret) u.searchParams.set('secret', syncCfg.secret);
+          u.searchParams.set('_t', String(Date.now()));
+          const res = await fetch(u.toString(), { method: 'GET' });
+          const json = await res.json();
+          if (!json.ok || !json.data) throw new Error(json.error || 'Không đọc được dữ liệu từ Sheet');
+          const remote = json.data;
+          if (remote.startDate) state.startDate = remote.startDate;
+          if (Array.isArray(remote.actions) && remote.actions.length > 0) state.actions = remote.actions;
+          if (remote.days && typeof remote.days === 'object') {
+            for (const [iso, rDay] of Object.entries(remote.days)) {
+              const prevHint = state.days[iso]?.journalHint || '';
+              state.days[iso] = { ...rDay, journalHint: prevHint };
+            }
+          }
+          if (remote.finalMeasure) state.finalMeasure = { ...state.finalMeasure, ...remote.finalMeasure };
+          saveState();
+          syncRuntime.status = 'connected';
+          syncRuntime.lastSync = nowHHMM();
+          syncRuntime.lastError = '';
+          renderAll();
+          if (!silent) showToast(`Đã đồng bộ dữ liệu mới nhất từ "${remote.spreadsheetName || 'Google Sheet'}".`);
+          return true;
+        } catch (err) {
+          syncRuntime.status = 'error';
+          syncRuntime.lastError = String(err.message || err);
+          if (!silent) showToast(`Không kéo được dữ liệu Sheet: ${syncRuntime.lastError}`);
+          return false;
+        } finally {
+          syncRuntime.inFlight = Math.max(0, syncRuntime.inFlight - 1);
+          renderSyncIndicators();
+        }
+      }
+
+      function syncDay(dateIso) {
+        const d = ensureDay(dateIso);
+        pushToSheet({ action: 'updateDay', dateIso, habits: d.habits, links: d.links, status: d.status, journal: d.journal });
+      }
+
+      // ---- Metrics ----
+      function getWeekStats(weekIdx) {
+        let planned = 0, completed = 0;
+        for (const a of state.actions) {
+          const w = a.weeks[weekIdx];
+          if (!w) continue;
+          if (w.plan) planned++;
+          if (w.reality) completed++;
+        }
+        const score = planned > 0 ? Math.round((completed / planned) * 1000) / 10 : null;
+        return { planned, completed, score };
+      }
+      function getAllConsistencyStats() {
+        const completedDates = Object.entries(state.days).filter(([, d]) => d && d.status === 'done').map(([iso]) => iso).sort();
+        const doneSet = new Set(completedDates);
+        let streak = 0;
+        let cursor = doneSet.has(TODAY_ISO) ? TODAY_ISO : addDays(TODAY_ISO, -1);
+        while (doneSet.has(cursor)) { streak++; cursor = addDays(cursor, -1); }
+        return { totalDoneDays: completedDates.length, streak, doneSet };
+      }
+      function getMonthDoneCount(ym) {
+        return Object.entries(state.days).filter(([iso, d]) => iso.startsWith(ym) && d && d.status === 'done').length;
+      }
+      function getGoalStats(goalId) {
+        const actions = state.actions.filter(a => a.goalId === goalId);
+        let planned = 0, completed = 0;
+        for (const a of actions) for (const w of a.weeks) { if (w.plan) planned++; if (w.reality) completed++; }
+        return { count: actions.length, planned, completed, pct: planned > 0 ? Math.round((completed / planned) * 100) : 0 };
+      }
+
+      // ---- Status Helpers ----
+      const STATUS_OPTIONS = [
+        { value: '', label: 'Chưa chấm', badge: 'badge-neutral' },
+        { value: 'done', label: 'Hoàn Thành', badge: 'badge-completed' },
+        { value: 'moved', label: 'Dời', badge: 'badge-upcoming' },
+        { value: 'missed', label: 'Bỏ Lỡ', badge: 'badge-missed' }
+      ];
+      function getStatusMeta(val) { return STATUS_OPTIONS.find(s => s.value === val) || STATUS_OPTIONS[0]; }
+
+      function showToast(message, actionLabel = null, onAction = null) {
+        const region = document.getElementById('toast-region');
+        const el = document.createElement('div');
+        el.className = 'pointer-events-auto rounded-2xl bg-[#141519] text-white px-4 py-3 shadow-float flex items-center justify-between gap-3 text-xs';
+        el.innerHTML = `<span>${escapeHtml(message)}</span>`;
+        if (actionLabel && onAction) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'font-bold text-[#BEF264] hover:underline cursor-pointer shrink-0';
+          btn.textContent = actionLabel;
+          btn.addEventListener('click', () => { onAction(); el.remove(); });
+          el.appendChild(btn);
+        }
+        region.appendChild(el);
+        setTimeout(() => el.remove(), 4400);
+      }
+
+      // ---- Timer (Right Dark Banner) ----
+      function formatClock(sec) { return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; }
+      function stopTimerInterval() { if (timer.intervalId) { clearInterval(timer.intervalId); timer.intervalId = null; } timer.running = false; }
+      function updateTimerUI() {
+        document.getElementById('banner-timer-clock').textContent = formatClock(timer.remainingSec);
+        document.getElementById('banner-timer-label').textContent = timer.presetLabel;
+        document.getElementById('banner-timer-toggle').textContent = timer.running ? 'Tạm dừng phiên' : 'Bắt đầu học ngay';
+        const pct = Math.max(0, Math.min(100, ((timer.presetMinutes * 60 - timer.remainingSec) / (timer.presetMinutes * 60)) * 100));
+        document.getElementById('banner-timer-bar').style.width = `${pct}%`;
+        document.querySelectorAll('.timer-preset-btn').forEach(btn => {
+          const active = Number(btn.dataset.timerPreset) === timer.presetMinutes;
+          btn.className = `timer-preset-btn py-1.5 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${active ? 'bg-[#BEF264]/20 text-[#BEF264]' : 'bg-white/10 text-[#CBD5E1] hover:bg-white/15'}`;
+        });
+      }
+      document.querySelectorAll('.timer-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          stopTimerInterval();
+          timer.presetMinutes = Number(btn.dataset.timerPreset);
+          timer.presetLabel = btn.dataset.timerLabel;
+          timer.remainingSec = timer.presetMinutes * 60;
+          updateTimerUI();
+        });
+      });
+      document.getElementById('banner-timer-toggle').addEventListener('click', () => {
+        if (timer.running) { stopTimerInterval(); updateTimerUI(); return; }
+        if (timer.remainingSec <= 0) timer.remainingSec = timer.presetMinutes * 60;
+        timer.running = true;
+        updateTimerUI();
+        timer.intervalId = setInterval(() => {
+          timer.remainingSec -= 1;
+          if (timer.remainingSec <= 0) {
+            timer.remainingSec = 0;
+            stopTimerInterval();
+            state.studyMinutesByDate[state.selectedDate] = (state.studyMinutesByDate[state.selectedDate] || 0) + timer.presetMinutes;
+            saveState();
+            showToast(`Hoàn thành phiên ${timer.presetLabel} (+${timer.presetMinutes} phút)!`);
+            renderAll();
+            return;
+          }
+          updateTimerUI();
+        }, 1000);
+      });
+      document.getElementById('banner-timer-reset').addEventListener('click', () => {
+        stopTimerInterval();
+        timer.remainingSec = timer.presetMinutes * 60;
+        updateTimerUI();
+      });
+
+      // ---- Right Column: Mini Calendar & Compact Tasks Widget ----
+      function renderRightWidgets() {
+        updateTimerUI();
+
+        // 1. Mini Calendar
+        const calEl = document.getElementById('mini-calendar-widget');
+        const [cy, cm] = state.miniCalMonth.split('-').map(Number);
+        const { weeks } = getMonthWeeks(cy, cm);
+        const { doneSet } = getAllConsistencyStats();
+
+        calEl.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-[#141519]">${formatMonthLabel(state.miniCalMonth)}</h2>
+            <div class="flex items-center gap-1">
+              <button type="button" id="mini-cal-prev" aria-label="Tháng trước" class="w-8 h-8 rounded-full bg-[#F7F8FA] hover:bg-[#EEF0F4] flex items-center justify-center text-[#141519] cursor-pointer">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+              <button type="button" id="mini-cal-next" aria-label="Tháng sau" class="w-8 h-8 rounded-full bg-[#F7F8FA] hover:bg-[#EEF0F4] flex items-center justify-center text-[#141519] cursor-pointer">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-[#94A3B8]">
+            <span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span>
+          </div>
+          <div class="grid grid-cols-7 gap-1">
+            ${weeks.flat().map(iso => {
+              const inMonth = iso.startsWith(state.miniCalMonth);
+              const isSelected = iso === state.selectedDate;
+              const isToday = iso === TODAY_ISO;
+              const isDone = doneSet.has(iso);
+              const dayNum = Number(iso.slice(8, 10));
+              return `
+                <button type="button" data-cal-day="${iso}"
+                  class="relative h-9 rounded-full text-xs tabular-nums flex flex-col items-center justify-center cursor-pointer transition-colors ${
+                    isSelected
+                      ? 'bg-[#BEF264] text-[#141519] font-extrabold shadow-sm'
+                      : isToday
+                        ? 'bg-[#141519] text-white font-bold'
+                        : inMonth
+                          ? 'text-[#141519] hover:bg-[#F7F8FA] font-medium'
+                          : 'text-[#CBD5E1]'
+                  }">
+                  <span>${dayNum}</span>
+                  ${isDone ? `<span class="w-1 h-1 rounded-full ${isSelected ? 'bg-[#141519]' : 'bg-[#16A34A]'} mt-0.5"></span>` : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+        document.getElementById('mini-cal-prev').addEventListener('click', () => { state.miniCalMonth = shiftMonthKey(state.miniCalMonth, -1); saveState(); renderRightWidgets(); });
+        document.getElementById('mini-cal-next').addEventListener('click', () => { state.miniCalMonth = shiftMonthKey(state.miniCalMonth, 1); saveState(); renderRightWidgets(); });
+        calEl.querySelectorAll('[data-cal-day]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const iso = btn.dataset.calDay;
+            state.selectedDate = iso;
+            state.miniCalMonth = iso.slice(0, 7);
+            const wi = getWeekIndexForDate(state.startDate, iso);
+            if (wi >= 0) state.selectedWeek = wi + 1;
+            saveState();
+            renderAll();
+          });
+        });
+
+        // 2. Right Tasks & Quick Status List
+        const tasksEl = document.getElementById('right-tasks-widget');
+        const day = ensureDay(state.selectedDate);
+        const statusMeta = getStatusMeta(day.status);
+        tasksEl.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-[#141519]">Tác vụ ngày ${formatDM(state.selectedDate)}</h2>
+              <p class="text-[11px] text-[#64748B]">${getWeekdayFull(state.selectedDate)}</p>
+            </div>
+            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full ${statusMeta.badge}">${statusMeta.label}</span>
+          </div>
+
+          ${day.habits.length === 0 ? `
+            <div class="rounded-2xl bg-[#F7F8FA] p-4 text-center space-y-1.5">
+              <p class="text-xs text-[#64748B]">Chưa có tác vụ cho ngày này.</p>
+              <button type="button" id="right-open-day-btn" class="text-xs font-bold text-[#141519] underline cursor-pointer">Thêm tác vụ</button>
+            </div>
+          ` : `
+            <ul class="space-y-2.5">
+              ${day.habits.map(h => `
+                <li class="flex items-start gap-2.5 p-2.5 rounded-2xl bg-[#F7F8FA] hover:bg-[#F1F5F9] transition-colors">
+                  <button type="button" role="checkbox" aria-checked="${h.done}" data-quick-toggle="${h.id}" data-checked="${h.done}" data-kind="habit" class="edu-check mt-0.5">
+                    ${h.done ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>' : ''}
+                  </button>
+                  <div class="flex-1 min-w-0">
+                    <p class="text-xs font-semibold leading-snug ${h.done ? 'line-through text-[#94A3B8]' : 'text-[#141519]'}">${escapeHtml(h.text)}</p>
+                    <span class="inline-block mt-1 text-[10.5px] font-semibold px-2 py-0.5 rounded-full ${h.done ? 'badge-completed' : 'badge-progress'}">${h.done ? 'Hoàn thành' : 'Đang làm'}</span>
+                  </div>
+                </li>
+              `).join('')}
+            </ul>
+          `}
+
+          <div class="pt-1 flex items-center justify-between gap-2">
+            <button type="button" id="right-mark-done-btn" class="flex-1 py-2 px-3 rounded-full text-xs font-bold cursor-pointer transition-colors ${day.status === 'done' ? 'bg-[#E9FCEB] text-[#166534]' : 'bg-[#141519] text-[#BEF264] hover:opacity-90'}">
+              ${day.status === 'done' ? '✓ Đã Hoàn Thành ngày' : 'Chấm Hoàn Thành'}
+            </button>
+            <button type="button" id="right-edit-drawer-btn" class="py-2 px-3 rounded-full bg-[#F7F8FA] border border-[#EEF0F4] text-xs font-semibold text-[#141519] hover:border-[#141519]/30 cursor-pointer">
+              Chi tiết
+            </button>
+          </div>
+        `;
+
+        tasksEl.querySelectorAll('[data-quick-toggle]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const d = ensureDay(state.selectedDate);
+            const h = d.habits.find(x => x.id === btn.dataset.quickToggle);
+            if (!h) return;
+            h.done = !h.done;
+            if (d.habits.length > 0 && d.habits.every(x => x.done) && !d.status) {
+              d.status = 'done';
+              showToast(`Hoàn thành toàn bộ ngày ${formatDM(state.selectedDate)}!`);
+            }
+            saveState();
+            syncDay(state.selectedDate);
+            renderAll();
+          });
+        });
+        document.getElementById('right-mark-done-btn')?.addEventListener('click', () => {
+          const d = ensureDay(state.selectedDate);
+          d.status = d.status === 'done' ? '' : 'done';
+          saveState();
+          syncDay(state.selectedDate);
+          renderAll();
+        });
+        const openDetail = () => openDayDrawer(state.selectedDate);
+        document.getElementById('right-edit-drawer-btn')?.addEventListener('click', openDetail);
+        document.getElementById('right-open-day-btn')?.addEventListener('click', openDetail);
+      }
+
+      // ---- Shared Day Editor (Used in Today Tab & Slide-over Drawer) ----
+      function renderDayDetailHTML(dateIso) {
+        const day = ensureDay(dateIso);
+        const doneHabits = day.habits.filter(h => h.done).length;
+        const totalHabits = day.habits.length;
+        const nextIso = addDays(dateIso, 1);
+
+        return `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#EEF0F4]">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="text-base font-bold text-[#141519]">${getWeekdayFull(dateIso)}, ${formatDMY(dateIso)}</h3>
+                  ${dateIso === TODAY_ISO ? '<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#BEF264] text-[#141519]">Hôm nay</span>' : ''}
+                </div>
+                <p class="text-xs text-[#64748B] tabular-nums mt-0.5">Đã xong ${doneHabits}/${totalHabits} thói quen nhỏ</p>
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${STATUS_OPTIONS.filter(o => o.value !== '').map(opt => `
+                  <button type="button" data-set-status="${opt.value}" data-date="${dateIso}" aria-pressed="${day.status === opt.value}"
+                    class="px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
+                      day.status === opt.value ? opt.badge + ' ring-1 ring-inset ring-current/20' : 'bg-[#F7F8FA] text-[#64748B] hover:text-[#141519]'
+                    }">${opt.label}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="space-y-2.5">
+              <h4 class="text-xs font-bold text-[#64748B]">Thói quen nhỏ</h4>
+              ${day.habits.length === 0 ? `
+                <div class="rounded-2xl border border-dashed border-[#CBD5E1] p-4 text-center space-y-1.5">
+                  <p class="text-xs text-[#64748B]">Chưa có việc nhỏ nào cho ngày ${formatDM(dateIso)}.</p>
+                  <button type="button" data-pull-week-plan="${dateIso}" class="text-xs font-bold text-[#141519] underline cursor-pointer">Lấy đầu việc từ Plan tuần này</button>
+                </div>
+              ` : `
+                <ul class="space-y-2">
+                  ${day.habits.map(h => {
+                    const goal = GOAL_META.find(g => g.id === h.goalId) || GOAL_META[0];
+                    return `
+                      <li class="flex items-start gap-3 p-3 rounded-2xl bg-[#F7F8FA] hover:bg-[#F1F5F9] transition-colors">
+                        <button type="button" role="checkbox" aria-checked="${h.done}" data-toggle-habit="${h.id}" data-date="${dateIso}" data-checked="${h.done}" data-kind="habit" class="edu-check mt-0.5">
+                          ${h.done ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>' : ''}
+                        </button>
+                        <div class="flex-1 min-w-0 space-y-1">
+                          <p class="text-sm font-medium leading-snug ${h.done ? 'line-through text-[#94A3B8]' : 'text-[#141519]'}">${escapeHtml(h.text)}</p>
+                          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ${goal.pastel}">${goal.short}</span>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                          <button type="button" title="Dời sang ${formatDM(nextIso)}" aria-label="Dời sang ngày mai" data-move-habit="${h.id}" data-date="${dateIso}" class="w-8 h-8 rounded-full bg-white border border-[#EEF0F4] flex items-center justify-center text-[#64748B] hover:text-[#141519] cursor-pointer">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                          </button>
+                          <button type="button" title="Xóa" aria-label="Xóa thói quen" data-del-habit="${h.id}" data-date="${dateIso}" class="w-8 h-8 rounded-full bg-white border border-[#EEF0F4] flex items-center justify-center text-[#64748B] hover:text-[#DC2626] cursor-pointer">&times;</button>
+                        </div>
+                      </li>
+                    `;
+                  }).join('')}
+                </ul>
+              `}
+              <form data-add-habit-form="${dateIso}" class="flex flex-col sm:flex-row gap-2 pt-1">
+                <input type="text" name="text" required placeholder="Thêm thói quen nhỏ mới..." class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl border border-[#E2E8F0] bg-[#F7F8FA] text-xs text-[#141519] placeholder:text-[#94A3B8] min-h-[40px]" />
+                <div class="flex gap-2">
+                  <select name="goalId" aria-label="Mục tiêu" class="px-3 py-2 rounded-2xl border border-[#E2E8F0] bg-[#F7F8FA] text-xs text-[#141519] min-h-[40px]">
+                    ${GOAL_META.map(g => `<option value="${g.id}">${g.short}</option>`).join('')}
+                  </select>
+                  <button type="submit" class="px-4 py-2 rounded-full bg-[#141519] text-[#BEF264] text-xs font-bold hover:opacity-90 cursor-pointer whitespace-nowrap min-h-[40px]">+ Thêm</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="space-y-2 pt-3 border-t border-[#EEF0F4]">
+              <h4 class="text-xs font-bold text-[#64748B]">Link tài liệu</h4>
+              ${day.links.length === 0 ? `<p class="text-xs text-[#94A3B8]">Chưa gắn link (Parroto, Anki, CV, video quay thử...)</p>` : `
+                <div class="flex flex-wrap gap-2">
+                  ${day.links.map((lk, idx) => `
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F7F8FA] border border-[#EEF0F4] text-xs">
+                      <a href="${escapeHtml(lk.url)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#1D4ED8] hover:underline truncate max-w-[190px]">${escapeHtml(lk.label || lk.url)}</a>
+                      <button type="button" aria-label="Xóa link" data-del-link="${idx}" data-date="${dateIso}" class="text-[#94A3B8] hover:text-[#DC2626] cursor-pointer">&times;</button>
+                    </span>
+                  `).join('')}
+                </div>
+              `}
+              <form data-add-link-form="${dateIso}" class="flex flex-col sm:flex-row gap-2">
+                <input type="text" name="label" placeholder="Tên link" class="sm:w-36 px-3 py-2 rounded-2xl border border-[#E2E8F0] bg-[#F7F8FA] text-xs min-h-[38px]" />
+                <input type="url" name="url" required placeholder="https://..." class="flex-1 min-w-0 px-3 py-2 rounded-2xl border border-[#E2E8F0] bg-[#F7F8FA] text-xs min-h-[38px]" />
+                <button type="submit" class="px-3.5 py-2 rounded-full bg-[#F7F8FA] border border-[#E2E8F0] text-xs font-semibold text-[#141519] hover:border-[#141519]/30 cursor-pointer min-h-[38px]">Lưu link</button>
+              </form>
+            </div>
+
+            <div class="space-y-1.5 pt-3 border-t border-[#EEF0F4]">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-bold text-[#64748B]">Nhật ký cuối ngày</label>
+                <span class="text-[11px] text-[#94A3B8]">${syncCfg.url ? 'Tự đồng bộ Sheet' : 'Tự lưu cục bộ'}</span>
+              </div>
+              <textarea data-journal-input="${dateIso}" rows="3" placeholder="${escapeHtml(day.journalHint || 'Ghi nhanh 2 lỗi cần sửa, feedback thuyết trình hoặc năng lượng hôm nay...')}"
+                class="w-full px-3.5 py-2.5 rounded-2xl border border-[#E2E8F0] bg-[#F7F8FA] text-xs text-[#141519] placeholder:text-[#94A3B8] resize-y">${escapeHtml(day.journal || '')}</textarea>
+            </div>
+          </div>
+        `;
+      }
+
+      function bindDayEditorEvents(container) {
+        container.querySelectorAll('[data-toggle-habit]').forEach(btn => btn.addEventListener('click', () => {
+          const iso = btn.dataset.date, day = ensureDay(iso);
+          const h = day.habits.find(x => x.id === btn.dataset.toggleHabit); if (!h) return;
+          h.done = !h.done;
+          if (day.habits.length > 0 && day.habits.every(x => x.done) && !day.status) {
+            day.status = 'done';
+            showToast(`Hoàn thành hết việc ngày ${formatDM(iso)}! Đã chấm Hoàn Thành.`);
+          }
+          saveState(); syncDay(iso); renderAll();
+        }));
+        container.querySelectorAll('[data-move-habit]').forEach(btn => btn.addEventListener('click', () => {
+          const iso = btn.dataset.date, day = ensureDay(iso);
+          const idx = day.habits.findIndex(x => x.id === btn.dataset.moveHabit); if (idx < 0) return;
+          const [item] = day.habits.splice(idx, 1);
+          const nextIso = addDays(iso, 1);
+          ensureDay(nextIso).habits.push({ ...item, done: false });
+          saveState(); syncDay(iso); syncDay(nextIso);
+          showToast(`Đã dời sang ${getWeekdayLabel(nextIso)} (${formatDM(nextIso)}).`);
+          renderAll();
+        }));
+        container.querySelectorAll('[data-del-habit]').forEach(btn => btn.addEventListener('click', () => {
+          const iso = btn.dataset.date, day = ensureDay(iso);
+          const idx = day.habits.findIndex(x => x.id === btn.dataset.delHabit); if (idx < 0) return;
+          const [removed] = day.habits.splice(idx, 1);
+          saveState(); syncDay(iso);
+          showToast('Đã xóa thói quen nhỏ.', 'Hoàn tác', () => { ensureDay(iso).habits.splice(idx, 0, removed); saveState(); syncDay(iso); renderAll(); });
+          renderAll();
+        }));
+        container.querySelectorAll('[data-set-status]').forEach(btn => btn.addEventListener('click', () => {
+          const iso = btn.dataset.date, val = btn.dataset.setStatus, day = ensureDay(iso);
+          day.status = day.status === val ? '' : val;
+          saveState(); syncDay(iso); renderAll();
+        }));
+        container.querySelectorAll('[data-add-habit-form]').forEach(form => form.addEventListener('submit', e => {
+          e.preventDefault();
+          const iso = form.dataset.addHabitForm, text = form.elements.text.value.trim(); if (!text) return;
+          ensureDay(iso).habits.push({ id: `h-${Date.now()}-${Math.random().toString(36).slice(2,6)}`, text, goalId: form.elements.goalId.value, done: false });
+          saveState(); syncDay(iso); renderAll();
+        }));
+        container.querySelectorAll('[data-add-link-form]').forEach(form => form.addEventListener('submit', e => {
+          e.preventDefault();
+          const iso = form.dataset.addLinkForm, label = form.elements.label.value.trim();
+          let url = form.elements.url.value.trim(); if (!url) return;
+          if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+          ensureDay(iso).links.push({ label: label || url.replace(/^https?:\/\//, '').slice(0, 32), url });
+          saveState(); syncDay(iso); renderAll();
+        }));
+        container.querySelectorAll('[data-del-link]').forEach(btn => btn.addEventListener('click', () => {
+          const iso = btn.dataset.date;
+          ensureDay(iso).links.splice(Number(btn.dataset.delLink), 1);
+          saveState(); syncDay(iso); renderAll();
+        }));
+        container.querySelectorAll('[data-journal-input]').forEach(ta => {
+          let tId;
+          ta.addEventListener('input', () => {
+            const iso = ta.dataset.journalInput;
+            ensureDay(iso).journal = ta.value;
+            clearTimeout(tId);
+            tId = setTimeout(() => { saveState(); syncDay(iso); }, 850);
+          });
+        });
+        container.querySelectorAll('[data-pull-week-plan]').forEach(btn => btn.addEventListener('click', () => {
+          const iso = btn.dataset.pullWeekPlan, wIdx = getWeekIndexForDate(state.startDate, iso);
+          if (wIdx < 0) return showToast('Ngày này nằm ngoài khung 12 tuần.');
+          const planned = state.actions.filter(a => a.weeks[wIdx]?.plan);
+          if (!planned.length) return showToast(`Tuần ${wIdx + 1} chưa có đầu việc Plan nào.`);
+          const day = ensureDay(iso); let added = 0;
+          for (const a of planned) {
+            const shortTitle = a.title.split('(')[0].trim();
+            if (!day.habits.some(h => h.text === shortTitle)) { day.habits.push({ id: `hp-${Date.now()}-${Math.random().toString(36).slice(2,6)}`, text: shortTitle, goalId: a.goalId, done: false }); added++; }
+          }
+          saveState(); if (added > 0) syncDay(iso); renderAll();
+          showToast(added > 0 ? `Đã lấy ${added} đầu việc từ Plan Tuần ${wIdx + 1}.` : 'Đầu việc Plan tuần này đã có sẵn.');
+        }));
+      }
+
+      // ---- VIEW 1: EDUPLEX OVERVIEW DASHBOARD ----
+      function buildEduplexActivityChartSVG() {
+        const stats = Array.from({ length: 12 }, (_, i) => getWeekStats(i));
+        const activeIdx = chartHoveredWeek !== null ? chartHoveredWeek : (state.selectedWeek - 1);
+        const W = 540, H = 215, padL = 34, padR = 14, padT = 36, padB = 28;
+        const plotW = W - padL - padR, plotH = H - padT - padB;
+        const step = plotW / 12, barW = Math.min(24, step * 0.56);
+        const yFor = pct => padT + plotH - (pct / 100) * plotH;
+        const y85 = yFor(85);
+
+        const activeStat = stats[activeIdx] || { planned: 0, completed: 0, score: null };
+        const tipCx = Math.max(72, Math.min(W - 72, padL + step * activeIdx + step / 2));
+        const tipVal = activeStat.score !== null ? `${Math.round(activeStat.score)}% · ${activeStat.completed}/${activeStat.planned}` : `W${activeIdx + 1} · Chưa Plan`;
+
+        return `
+          <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="Biểu đồ hoạt động thực thi 12 tuần">
+            ${[0, 50, 100].map(v => `
+              <line x1="${padL}" y1="${yFor(v)}" x2="${W - padR}" y2="${yFor(v)}" stroke="#EEF0F4" stroke-width="1" />
+              <text x="${padL - 8}" y="${yFor(v) + 4}" text-anchor="end" fill="#94A3B8" font-size="11" class="tabular-nums">${v}%</text>
+            `).join('')}
+            <line x1="${padL}" y1="${y85}" x2="${W - padR}" y2="${y85}" stroke="#84CC16" stroke-width="1.2" stroke-dasharray="4 4" />
+
+            ${stats.map((s, i) => {
+              const cx = padL + step * i + step / 2, x = cx - barW / 2;
+              const isHighlighted = i === activeIdx;
+              const pct = s.score !== null ? Math.max(s.score, 8) : 6;
+              const h = (pct / 100) * plotH;
+              const y = padT + plotH - h;
+              const fill = isHighlighted ? '#BEF264' : (s.planned > 0 ? '#E2E8F0' : '#F1F5F9');
+              return `
+                <g data-chart-week="${i + 1}" class="cursor-pointer">
+                  <rect x="${x}" y="${padT}" width="${barW}" height="${plotH}" rx="10" fill="#F8FAFC" />
+                  <rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="10" fill="${fill}" />
+                  <text x="${cx}" y="${H - 8}" text-anchor="middle" fill="${isHighlighted ? '#141519' : '#94A3B8'}" font-size="11" font-weight="${isHighlighted ? '700' : '500'}" class="tabular-nums">W${i + 1}</text>
+                </g>
+              `;
+            }).join('')}
+
+            <!-- Floating Dark Tooltip (#141519) -->
+            <g transform="translate(${tipCx}, 6)">
+              <rect x="-56" y="0" width="112" height="24" rx="12" fill="#141519" />
+              <text x="0" y="15.5" text-anchor="middle" fill="#BEF264" font-size="11" font-weight="700" class="tabular-nums">${tipVal}</text>
+            </g>
+          </svg>
+        `;
+      }
+
+      function renderProgressRing(pct, color = '#141519') {
+        const r = 17, c = 2 * Math.PI * r, off = c - (pct / 100) * c;
+        return `
+          <div class="relative w-11 h-11 flex items-center justify-center shrink-0">
+            <svg width="44" height="44" viewBox="0 0 44 44" class="-rotate-90" aria-hidden="true">
+              <circle cx="22" cy="22" r="${r}" fill="none" stroke="#EEF0F4" stroke-width="4" />
+              <circle cx="22" cy="22" r="${r}" fill="none" stroke="${pct >= 85 ? '#84CC16' : color}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" />
+            </svg>
+            <span class="absolute text-[10.5px] font-bold tabular-nums text-[#141519]">${pct}%</span>
+          </div>
+        `;
+      }
+
+      function renderDashboardView() {
+        const container = document.getElementById('view-dashboard');
+        const wIdx = state.selectedWeek - 1;
+        const wStats = getWeekStats(wIdx);
+        const wRange = getWeekRange(state.startDate, wIdx);
+        const { totalDoneDays, streak } = getAllConsistencyStats();
+        const totalMinutes = Object.values(state.studyMinutesByDate).reduce((a, n) => a + Number(n || 0), 0);
+        const q = state.searchQuery.trim().toLowerCase();
+
+        const scheduleActions = state.actions
+          .filter(a => a.weeks[wIdx]?.plan)
+          .filter(a => !q || a.title.toLowerCase().includes(q));
+
+        const detailedGoals = GOAL_META.map(g => {
+          const gs = getGoalStats(g.id);
+          const statusLabel = gs.planned === 0 ? 'Sắp tới' : gs.pct >= 85 ? 'Hoàn thành' : 'Đang thực hiện';
+          const statusCls = gs.planned === 0 ? 'badge-upcoming' : gs.pct >= 85 ? 'badge-completed' : 'badge-progress';
+          return { ...g, gs, statusLabel, statusCls };
+        });
+
+        const matchingActions = q
+          ? state.actions.filter(a => a.title.toLowerCase().includes(q))
+          : state.actions.slice(0, 6);
+
+        container.innerHTML = `
+          <!-- TOP ROW: 4 Horizontal Summary Cards (Eduplex Style) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="edu-card p-4 flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-2xl pastel-g1 flex items-center justify-center shrink-0">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-lg font-extrabold tabular-nums text-[#141519] leading-tight">${wStats.score !== null ? `${Math.round(wStats.score)}%` : '0%'}</div>
+                <div class="text-xs font-semibold text-[#141519] truncate">Thực thi Tuần ${state.selectedWeek}</div>
+                <div class="text-[11px] text-[#64748B] tabular-nums">${wStats.completed}/${wStats.planned} việc · Mục tiêu ≥85%</div>
+              </div>
+            </div>
+
+            <div class="edu-card p-4 flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-2xl pastel-g3 flex items-center justify-center shrink-0">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c.5 4.5-3 7-3 11a5 5 0 0 0 10 0c0-3-1.5-5.5-3.5-7.5-.5 2-1.5 3-2.5 3.5.5-2.5.5-5-1-7z"/></svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-lg font-extrabold tabular-nums text-[#141519] leading-tight">${totalDoneDays} ngày</div>
+                <div class="text-xs font-semibold text-[#141519] truncate">Ngày kiên trì</div>
+                <div class="text-[11px] text-[#64748B] tabular-nums">Chuỗi liên tiếp: ${streak} ngày</div>
+              </div>
+            </div>
+
+            <div class="edu-card p-4 flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-2xl pastel-g2 flex items-center justify-center shrink-0">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-lg font-extrabold tabular-nums text-[#141519] leading-tight">${totalMinutes}p</div>
+                <div class="text-xs font-semibold text-[#141519] truncate">Thời gian tập trung</div>
+                <div class="text-[11px] text-[#64748B]">Parroto &amp; Pomodoro</div>
+              </div>
+            </div>
+
+            <div class="edu-card p-4 flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-2xl pastel-amber flex items-center justify-center shrink-0">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-lg font-extrabold tabular-nums text-[#141519] leading-tight">3 Goals</div>
+                <div class="text-xs font-semibold text-[#141519] truncate">${state.actions.length} đầu việc chính</div>
+                <div class="text-[11px] text-[#64748B] tabular-nums">Tuần ${state.selectedWeek} (${wRange.label})</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MIDDLE ROW: Left Activity Bar Chart (Lime #BEF264 + Dark Tooltip) | Right Schedule/Plan List with > -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-7 edu-card p-5 space-y-3">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div>
+                  <h2 class="text-[15px] font-bold text-[#141519]">Hoạt động thực thi 12 tuần</h2>
+                  <p class="text-xs text-[#64748B]">Bấm cột bất kỳ để chuyển nhanh sang tuần đó</p>
+                </div>
+                <span class="text-xs font-semibold px-3 py-1 rounded-full bg-[#F7F8FA] text-[#141519] tabular-nums">Tuần ${state.selectedWeek} · ${wRange.label}</span>
+              </div>
+              <div id="eduplex-chart-wrap" class="pt-1">
+                ${buildEduplexActivityChartSVG()}
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 edu-card p-5 space-y-3.5">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-[15px] font-bold text-[#141519]">Mục tiêu Tuần ${state.selectedWeek}</h2>
+                  <p class="text-xs text-[#64748B]">Tick trực tiếp để cập nhật cột Reality</p>
+                </div>
+                <button type="button" data-jump-tab="matrix" class="text-xs font-bold text-[#141519] hover:underline cursor-pointer">Xem tất cả</button>
+              </div>
+
+              ${scheduleActions.length === 0 ? `
+                <div class="rounded-2xl bg-[#F7F8FA] p-5 text-center space-y-2">
+                  <p class="text-xs text-[#64748B]">Tuần ${state.selectedWeek} chưa có đầu việc Plan nào.</p>
+                  <button type="button" data-jump-tab="matrix" class="px-3.5 py-1.5 rounded-full bg-[#141519] text-[#BEF264] text-xs font-bold cursor-pointer">Lên Plan Tuần ${state.selectedWeek}</button>
+                </div>
+              ` : `
+                <div class="space-y-2 max-h-[248px] overflow-y-auto thin-scroll pr-1">
+                  ${scheduleActions.map(a => {
+                    const done = Boolean(a.weeks[wIdx]?.reality);
+                    const g = GOAL_META.find(x => x.id === a.goalId) || GOAL_META[0];
+                    return `
+                      <div class="group flex items-center gap-3 p-2.5 rounded-2xl bg-[#F7F8FA] hover:bg-[#F1F5F9] transition-colors">
+                        <button type="button" role="checkbox" aria-checked="${done}" data-dash-reality="${a.id}" data-checked="${done}" data-kind="reality" class="edu-check">
+                          ${done ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>' : ''}
+                        </button>
+                        <div class="flex-1 min-w-0">
+                          <div class="text-xs font-semibold truncate ${done ? 'line-through text-[#94A3B8]' : 'text-[#141519]'}">${escapeHtml(a.title)}</div>
+                          <div class="text-[11px] text-[#64748B] flex items-center gap-1.5 mt-0.5">
+                            <span class="font-semibold">${g.short}</span>
+                            <span>·</span>
+                            <span>${escapeHtml(a.due)}</span>
+                          </div>
+                        </div>
+                        <button type="button" data-jump-tab="matrix" aria-label="Mở trong Ma trận" class="text-[#94A3B8] group-hover:text-[#141519] cursor-pointer p-1">
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                        </button>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+          </div>
+
+          <!-- BOTTOM ROW: Detailed Goals Progress List with Circular % Rings & Pastel Badges -->
+          <div class="edu-card p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div>
+                <h2 class="text-[15px] font-bold text-[#141519]">Tiến độ 3 Mục tiêu cốt lõi (12 tuần)</h2>
+                <p class="text-xs text-[#64748B]">Bám sát 3 trụ cột: Tiếng Anh &amp; Ống kính · Thực tập · Sống Healthy</p>
+              </div>
+              <button type="button" data-jump-tab="today" class="px-3.5 py-2 rounded-full bg-[#F7F8FA] border border-[#EEF0F4] text-xs font-bold text-[#141519] hover:border-[#141519]/30 cursor-pointer">
+                Vào lịch học hôm nay →
+              </button>
+            </div>
+
+            <div class="space-y-3">
+              ${detailedGoals.map(g => `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#F7F8FA] hover:bg-[#F1F5F9]/90 transition-colors">
+                  <div class="flex items-center gap-3.5 min-w-0">
+                    <div class="w-11 h-11 rounded-2xl ${g.pastel} flex items-center justify-center shrink-0">${g.icon}</div>
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-sm font-bold text-[#141519] truncate">${escapeHtml(g.short)}</span>
+                        <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${g.statusCls}">${g.statusLabel}</span>
+                      </div>
+                      <p class="text-xs text-[#64748B] truncate mt-0.5">${escapeHtml(g.title)}</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between sm:justify-end gap-4 shrink-0 pl-14 sm:pl-0">
+                    <div class="text-right">
+                      <div class="text-xs font-bold tabular-nums text-[#141519]">${g.gs.completed} / ${g.gs.planned}</div>
+                      <div class="text-[11px] text-[#64748B]">${g.gs.count} đầu việc</div>
+                    </div>
+                    ${renderProgressRing(g.gs.pct)}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            ${q ? `
+              <div class="pt-3 border-t border-[#EEF0F4] space-y-2">
+                <div class="text-xs font-bold text-[#64748B]">Kết quả tìm kiếm cho "${escapeHtml(state.searchQuery)}" (${matchingActions.length})</div>
+                ${matchingActions.length === 0 ? `<p class="text-xs text-[#94A3B8]">Không tìm thấy đầu việc phù hợp.</p>` : `
+                  <ul class="space-y-1.5">
+                    ${matchingActions.map(a => `<li class="text-xs text-[#141519] bg-[#F7F8FA] px-3 py-2 rounded-xl">${escapeHtml(a.title)} <span class="text-[#64748B]">(${escapeHtml(a.due)})</span></li>`).join('')}
+                  </ul>
+                `}
+              </div>
+            ` : ''}
+          </div>
+        `;
+
+        // Chart interactivity
+        container.querySelectorAll('[data-chart-week]').forEach(el => {
+          el.addEventListener('mouseenter', () => {
+            chartHoveredWeek = Number(el.dataset.chartWeek) - 1;
+            document.getElementById('eduplex-chart-wrap').innerHTML = buildEduplexActivityChartSVG();
+            bindDashboardChart();
+          });
+          el.addEventListener('click', () => {
+            const wNum = Number(el.dataset.chartWeek);
+            state.selectedWeek = wNum;
+            chartHoveredWeek = null;
+            const range = getWeekRange(state.startDate, wNum - 1);
+            if (!range.dates.includes(state.selectedDate)) {
+              state.selectedDate = range.dates.includes(TODAY_ISO) ? TODAY_ISO : range.dates[0];
+              state.miniCalMonth = state.selectedDate.slice(0, 7);
+            }
+            saveState();
+            renderAll();
+          });
+        });
+
+        function bindDashboardChart() {
+          container.querySelectorAll('[data-chart-week]').forEach(el => {
+            el.addEventListener('click', () => {
+              state.selectedWeek = Number(el.dataset.chartWeek);
+              chartHoveredWeek = null;
+              saveState();
+              renderAll();
+            });
+          });
+        }
+
+        container.querySelectorAll('[data-dash-reality]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const act = state.actions.find(x => x.id === btn.dataset.dashReality);
+            if (!act) return;
+            act.weeks[wIdx].reality = !act.weeks[wIdx].reality;
+            saveState();
+            if (act.sheetRow) pushToSheet({ action: 'toggleMatrix', sheetRow: act.sheetRow, weekIdx: wIdx, field: 'reality', value: act.weeks[wIdx].reality });
+            renderAll();
+          });
+        });
+
+        container.querySelectorAll('[data-jump-tab]').forEach(btn => {
+          btn.addEventListener('click', () => { state.activeTab = btn.dataset.jumpTab; saveState(); renderAll(); });
+        });
+      }
+
+      // ---- VIEW 2: TODAY & JOURNAL ----
+      function renderTodayView() {
+        const container = document.getElementById('view-today');
+        const wIdx = state.selectedWeek - 1;
+        const weekRange = getWeekRange(state.startDate, wIdx);
+
+        container.innerHTML = `
+          <div class="edu-card p-5 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <button type="button" id="prev-week-btn" ${state.selectedWeek <= 1 ? 'disabled' : ''} class="w-8 h-8 rounded-full bg-[#F7F8FA] border border-[#EEF0F4] flex items-center justify-center disabled:opacity-40 cursor-pointer">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+                <span class="text-sm font-bold text-[#141519] tabular-nums">Tuần ${state.selectedWeek} (${weekRange.label})</span>
+                <button type="button" id="next-week-btn" ${state.selectedWeek >= 12 ? 'disabled' : ''} class="w-8 h-8 rounded-full bg-[#F7F8FA] border border-[#EEF0F4] flex items-center justify-center disabled:opacity-40 cursor-pointer">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+              </div>
+              <button type="button" id="jump-today-btn" class="px-3.5 py-1.5 rounded-full bg-[#141519] text-[#BEF264] text-xs font-bold cursor-pointer">Về hôm nay (${formatDM(TODAY_ISO)})</button>
+            </div>
+            <div class="grid grid-cols-7 gap-2 overflow-x-auto thin-scroll">
+              ${weekRange.dates.map(iso => {
+                const d = state.days[iso] || { habits: [], status: '' };
+                const sel = iso === state.selectedDate;
+                return `
+                  <button type="button" data-select-day="${iso}" class="flex flex-col items-center gap-1 py-2.5 px-2 rounded-2xl cursor-pointer transition-colors ${
+                    sel ? 'bg-[#BEF264] text-[#141519] font-extrabold' : 'bg-[#F7F8FA] text-[#141519] hover:bg-[#EEF0F4]'
+                  }">
+                    <span class="text-[11px] ${sel ? 'text-[#141519]' : 'text-[#64748B]'} font-semibold">${getWeekdayLabel(iso)}</span>
+                    <span class="text-sm font-bold tabular-nums">${formatDM(iso)}</span>
+                    <span class="w-1.5 h-1.5 rounded-full ${d.status === 'done' ? 'bg-[#16A34A]' : d.status === 'moved' ? 'bg-[#D97706]' : d.status === 'missed' ? 'bg-[#DC2626]' : 'bg-transparent'}"></span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="edu-card p-5">
+            ${renderDayDetailHTML(state.selectedDate)}
+          </div>
+        `;
+
+        bindDayEditorEvents(container);
+        container.querySelectorAll('[data-select-day]').forEach(b => b.addEventListener('click', () => {
+          state.selectedDate = b.dataset.selectDay;
+          state.miniCalMonth = state.selectedDate.slice(0, 7);
+          saveState();
+          renderAll();
+        }));
+        document.getElementById('prev-week-btn')?.addEventListener('click', () => { if (state.selectedWeek > 1) { state.selectedWeek--; state.selectedDate = getWeekRange(state.startDate, state.selectedWeek - 1).dates[0]; state.miniCalMonth = state.selectedDate.slice(0, 7); saveState(); renderAll(); } });
+        document.getElementById('next-week-btn')?.addEventListener('click', () => { if (state.selectedWeek < 12) { state.selectedWeek++; state.selectedDate = getWeekRange(state.startDate, state.selectedWeek - 1).dates[0]; state.miniCalMonth = state.selectedDate.slice(0, 7); saveState(); renderAll(); } });
+        document.getElementById('jump-today-btn')?.addEventListener('click', () => { state.selectedDate = TODAY_ISO; state.miniCalMonth = TODAY_ISO.slice(0, 7); const idx = getWeekIndexForDate(state.startDate, TODAY_ISO); if (idx >= 0) state.selectedWeek = idx + 1; saveState(); renderAll(); });
+      }
+
+      // ---- VIEW 3: 12-WEEK MATRIX ----
+      function renderMatrixView() {
+        const container = document.getElementById('view-matrix');
+        const q = state.searchQuery.trim().toLowerCase();
+        const filteredActions = state.actions
+          .filter(a => state.goalFilter === 'all' || a.goalId === state.goalFilter)
+          .filter(a => !q || a.title.toLowerCase().includes(q));
+        const weekRanges = Array.from({ length: 12 }, (_, i) => getWeekRange(state.startDate, i));
+        const weekStats = Array.from({ length: 12 }, (_, i) => getWeekStats(i));
+
+        let rowsHtml = '';
+        for (const goal of GOAL_META) {
+          if (state.goalFilter !== 'all' && state.goalFilter !== goal.id) continue;
+          const gActions = filteredActions.filter(a => a.goalId === goal.id);
+          rowsHtml += `
+            <tr class="bg-[#F7F8FA] border-t border-[#EEF0F4]">
+              <td colspan="26" class="px-4 py-2.5">
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${goal.pastel}">${goal.priority}</span>
+                  <span class="text-xs font-bold text-[#141519]">${escapeHtml(goal.title)}</span>
+                </div>
+              </td>
+            </tr>
+          `;
+          for (const act of gActions) {
+            rowsHtml += `
+              <tr class="border-t border-[#EEF0F4] hover:bg-[#F7F8FA]/60">
+                <td class="sticky-col px-4 py-2.5 min-w-[260px] max-w-[320px] border-r border-[#EEF0F4]">
+                  <div class="flex items-start justify-between gap-2">
+                    <span class="text-xs font-medium text-[#141519] leading-snug">${escapeHtml(act.title)}</span>
+                    <button type="button" data-del-action="${act.id}" aria-label="Xóa đầu việc" class="text-[#94A3B8] hover:text-[#DC2626] px-1 cursor-pointer">&times;</button>
+                  </div>
+                </td>
+                <td class="px-3 py-2.5 text-[11px] text-[#64748B] whitespace-nowrap border-r border-[#EEF0F4]">${escapeHtml(act.due)}</td>
+                ${act.weeks.map((w, wi) => `
+                  <td class="px-1.5 py-2 text-center ${wi === state.selectedWeek - 1 ? 'bg-[#BEF264]/15' : ''}">
+                    <button type="button" role="checkbox" aria-checked="${w.plan}" data-matrix-toggle="${act.id}" data-wi="${wi}" data-field="plan" data-checked="${w.plan}" data-kind="plan" class="edu-check mx-auto">
+                      ${w.plan ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>' : ''}
+                    </button>
+                  </td>
+                  <td class="px-1.5 py-2 text-center border-r border-[#EEF0F4] ${wi === state.selectedWeek - 1 ? 'bg-[#BEF264]/15' : ''}">
+                    <button type="button" role="checkbox" aria-checked="${w.reality}" data-matrix-toggle="${act.id}" data-wi="${wi}" data-field="reality" data-checked="${w.reality}" data-kind="reality" class="edu-check mx-auto">
+                      ${w.reality ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>' : ''}
+                    </button>
+                  </td>
+                `).join('')}
+              </tr>
+            `;
+          }
+        }
+
+        container.innerHTML = `
+          <div class="edu-card p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <label class="flex items-center gap-2 text-xs font-semibold text-[#141519]">
+                <span>Start (B1):</span>
+                <input type="date" id="start-date-input" value="${state.startDate}" class="px-3 py-1.5 rounded-full border border-[#E2E8F0] bg-[#F7F8FA] text-xs tabular-nums" />
+              </label>
+              <div class="flex items-center gap-1 flex-wrap">
+                <button type="button" data-goal-filter="all" class="px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer ${state.goalFilter === 'all' ? 'bg-[#141519] text-[#BEF264]' : 'bg-[#F7F8FA] text-[#64748B]'}">Tất cả</button>
+                ${GOAL_META.map(g => `<button type="button" data-goal-filter="${g.id}" class="px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer ${state.goalFilter === g.id ? g.pastel : 'bg-[#F7F8FA] text-[#64748B]'}">${g.short}</button>`).join('')}
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="sync-week-plan-btn" class="px-3.5 py-2 rounded-full bg-[#F7F8FA] border border-[#EEF0F4] text-xs font-bold text-[#141519] hover:border-[#141519]/30 cursor-pointer">Đẩy Plan W${state.selectedWeek} → T2</button>
+              <button type="button" id="toggle-add-action-btn" class="px-4 py-2 rounded-full bg-[#BEF264] text-[#141519] text-xs font-bold hover:bg-[#C4F15B] cursor-pointer">+ Thêm việc</button>
+            </div>
+          </div>
+
+          <form id="add-action-form" class="hidden edu-card p-4 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+            <div class="sm:col-span-6 space-y-1">
+              <label class="text-xs font-semibold text-[#64748B]">Tên đầu việc</label>
+              <input id="new-action-title" name="title" required type="text" placeholder="Vd: Luyện đề Listening 3 buổi/tuần..." class="w-full px-3.5 py-2 rounded-2xl border border-[#E2E8F0] bg-[#F7F8FA] text-xs min-h-[38px]" />
+            </div>
+            <div class="sm:col-span-3 space-y-1">
+              <label class="text-xs font-semibold text-[#64748B]">Mục tiêu</label>
+              <select name="goalId" class="w-full px-3 py-2 rounded-2xl border border-[#E2E8F0] bg-[#F7F8FA] text-xs min-h-[38px]">
+                ${GOAL_META.map(g => `<option value="${g.id}">${g.short}</option>`).join('')}
+              </select>
+            </div>
+            <div class="sm:col-span-2 space-y-1">
+              <label class="text-xs font-semibold text-[#64748B]">Hạn</label>
+              <input name="due" type="text" value="Each week" class="w-full px-3 py-2 rounded-2xl border border-[#E2E8F0] bg-[#F7F8FA] text-xs min-h-[38px]" />
+            </div>
+            <div class="sm:col-span-1">
+              <button type="submit" class="w-full py-2 rounded-full bg-[#141519] text-[#BEF264] text-xs font-bold cursor-pointer min-h-[38px]">Lưu</button>
+            </div>
+          </form>
+
+          <div class="edu-card overflow-hidden">
+            <div class="overflow-x-auto thin-scroll">
+              <table class="w-full border-collapse text-left">
+                <thead>
+                  <tr class="bg-[#F7F8FA] border-b border-[#EEF0F4]">
+                    <th class="sticky-col bg-[#F7F8FA] px-4 py-3 text-xs font-bold text-[#141519] border-r border-[#EEF0F4] min-w-[260px]" rowspan="2">Đầu việc (Action)</th>
+                    <th class="px-3 py-3 text-xs font-bold text-[#141519] border-r border-[#EEF0F4]" rowspan="2">Due</th>
+                    ${weekRanges.map((r, wi) => `
+                      <th colspan="2" class="px-2 py-2 text-center border-r border-[#EEF0F4] whitespace-nowrap ${wi === state.selectedWeek - 1 ? 'bg-[#BEF264]/25' : ''}">
+                        <div class="text-xs font-bold text-[#141519]">W${wi + 1}</div>
+                        <div class="text-[10.5px] font-medium text-[#64748B] tabular-nums">${r.label}</div>
+                      </th>
+                    `).join('')}
+                  </tr>
+                  <tr class="bg-[#F7F8FA] border-b border-[#EEF0F4] text-[11px] font-bold text-[#64748B]">
+                    ${weekRanges.map((_, wi) => `
+                      <th class="px-2 py-1 text-center ${wi === state.selectedWeek - 1 ? 'bg-[#BEF264]/25 text-[#141519]' : ''}">P</th>
+                      <th class="px-2 py-1 text-center border-r border-[#EEF0F4] ${wi === state.selectedWeek - 1 ? 'bg-[#BEF264]/25 text-[#141519]' : ''}">R</th>
+                    `).join('')}
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+                <tfoot class="bg-[#F7F8FA] border-t-2 border-[#EEF0F4] text-xs tabular-nums">
+                  <tr class="border-b border-[#EEF0F4]">
+                    <td class="sticky-col bg-[#F7F8FA] px-4 py-2 font-semibold border-r border-[#EEF0F4]" colspan="2">Planned / Completed</td>
+                    ${weekStats.map(s => `<td colspan="2" class="px-2 py-2 text-center font-semibold border-r border-[#EEF0F4]">${s.completed}/${s.planned}</td>`).join('')}
+                  </tr>
+                  <tr>
+                    <td class="sticky-col bg-[#F7F8FA] px-4 py-2.5 font-bold border-r border-[#EEF0F4]" colspan="2">Weekly Score (Mục tiêu ≥ 85%)</td>
+                    ${weekStats.map(s => `<td colspan="2" class="px-2 py-2.5 text-center font-bold border-r border-[#EEF0F4] ${s.score !== null && s.score >= 85 ? 'text-[#15803D]' : 'text-[#141519]'}">${s.score !== null ? `${s.score.toFixed(0)}%` : '–'}</td>`).join('')}
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('start-date-input')?.addEventListener('change', e => {
+          if (!e.target.value) return;
+          state.startDate = e.target.value; saveState();
+          pushToSheet({ action: 'updateStartDate', startDate: state.startDate });
+          renderAll();
+        });
+        container.querySelectorAll('[data-goal-filter]').forEach(b => b.addEventListener('click', () => { state.goalFilter = b.dataset.goalFilter; saveState(); renderMatrixView(); }));
+        document.getElementById('toggle-add-action-btn')?.addEventListener('click', () => { document.getElementById('add-action-form')?.classList.toggle('hidden'); document.getElementById('new-action-title')?.focus(); });
+        document.getElementById('add-action-form')?.addEventListener('submit', async e => {
+          e.preventDefault();
+          const f = e.target, title = f.elements.title.value.trim(), goalId = f.elements.goalId.value, due = f.elements.due.value.trim() || 'Each week';
+          if (!title) return;
+          const newAct = { id: `a-${Date.now()}`, sheetRow: null, goalId, title, due, weeks: emptyWeeks(false) };
+          state.actions.push(newAct); saveState(); renderAll();
+          const res = await pushToSheet({ action: 'addAction', goalId, title, due });
+          if (res && res.sheetRow) { newAct.sheetRow = res.sheetRow; newAct.id = `row-${res.sheetRow}`; saveState(); showToast(`Đã ghi đầu việc vào dòng ${res.sheetRow} trên Sheet.`); }
+        });
+        container.querySelectorAll('[data-matrix-toggle]').forEach(b => b.addEventListener('click', () => {
+          const act = state.actions.find(x => x.id === b.dataset.matrixToggle), wi = Number(b.dataset.wi), field = b.dataset.field;
+          if (!act) return;
+          act.weeks[wi][field] = !act.weeks[wi][field];
+          if (field === 'reality' && act.weeks[wi].reality && !act.weeks[wi].plan) act.weeks[wi].plan = true;
+          saveState();
+          if (act.sheetRow) pushToSheet({ action: 'toggleMatrix', sheetRow: act.sheetRow, weekIdx: wi, field, value: act.weeks[wi][field] });
+          renderAll();
+        }));
+        container.querySelectorAll('[data-del-action]').forEach(b => b.addEventListener('click', () => {
+          const idx = state.actions.findIndex(x => x.id === b.dataset.delAction); if (idx < 0) return;
+          const [removed] = state.actions.splice(idx, 1); saveState();
+          if (removed.sheetRow) pushToSheet({ action: 'deleteAction', sheetRow: removed.sheetRow });
+          showToast('Đã xóa đầu việc.'); renderAll();
+        }));
+        document.getElementById('sync-week-plan-btn')?.addEventListener('click', () => {
+          const wIdx = state.selectedWeek - 1, range = getWeekRange(state.startDate, wIdx);
+          const planned = state.actions.filter(a => a.weeks[wIdx]?.plan);
+          if (!planned.length) return showToast(`Tuần ${state.selectedWeek} chưa tick Plan nào.`);
+          const mondayIso = range.dates[0], day = ensureDay(mondayIso); let added = 0;
+          for (const a of planned) {
+            const label = a.title.split('(')[0].trim();
+            const exists = range.dates.some(dIso => (state.days[dIso]?.habits || []).some(h => h.text.includes(label.slice(0, 18))));
+            if (!exists) { day.habits.push({ id: `sync-${Date.now()}-${Math.random().toString(36).slice(2,6)}`, text: label, goalId: a.goalId, done: false }); added++; }
+          }
+          saveState(); if (added > 0) syncDay(mondayIso);
+          showToast(added > 0 ? `Đã đẩy ${added} đầu việc vào T2 (${formatDM(mondayIso)}).` : 'Đầu việc Plan tuần này đã có sẵn.');
+          renderAll();
+        });
+      }
+
+      // ---- VIEW 4: MONTHLY PLANNER ----
+      const MONTHS = [
+        { key: '2026-12', label: 'Tháng 12 / 2026', year: 2026, month: 12 },
+        { key: '2027-01', label: 'Tháng 1 / 2027', year: 2027, month: 1 },
+        { key: '2027-02', label: 'Tháng 2 / 2027', year: 2027, month: 2 },
+        { key: '2027-03', label: 'Tháng 3 / 2027', year: 2027, month: 3 }
+      ];
+      function renderMonthlyView() {
+        const container = document.getElementById('view-monthly');
+        const mInfo = MONTHS.find(m => m.key === state.selectedMonth) || MONTHS[0];
+        const { weeks, daysInMonth } = getMonthWeeks(mInfo.year, mInfo.month);
+        const doneInMonth = getMonthDoneCount(mInfo.key);
+        const monthPct = Math.round((doneInMonth / daysInMonth) * 100);
+
+        container.innerHTML = `
+          <div class="edu-card p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-1.5 overflow-x-auto thin-scroll">
+              ${MONTHS.map(m => `<button type="button" data-select-month="${m.key}" class="px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap cursor-pointer ${m.key === mInfo.key ? 'bg-[#141519] text-[#BEF264]' : 'bg-[#F7F8FA] text-[#64748B] hover:text-[#141519]'}">${m.label}</button>`).join('')}
+            </div>
+            <div class="flex items-center gap-3 text-xs font-bold tabular-nums">
+              <span class="px-3 py-1.5 rounded-full badge-completed">Kiên trì: ${doneInMonth}/${daysInMonth} ngày (${monthPct}%)</span>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            ${weeks.map((weekDates, idx) => `
+              <div class="edu-card overflow-hidden">
+                <div class="px-4 py-2.5 bg-[#F7F8FA] border-b border-[#EEF0F4] flex items-center justify-between text-xs">
+                  <span class="font-bold text-[#141519]">Tuần ${idx + 1} · ${formatDM(weekDates[0])} – ${formatDM(weekDates[6])}</span>
+                  <span class="text-[#64748B]">Bấm vào ô ngày để chỉnh sửa</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-7 divide-y sm:divide-y-0 sm:gap-px bg-[#EEF0F4]">
+                  ${weekDates.map(iso => {
+                    const inM = iso.startsWith(mInfo.key), isToday = iso === TODAY_ISO;
+                    const d = state.days[iso] || { habits: [], links: [], status: '', journal: '' };
+                    const sm = getStatusMeta(d.status);
+                    return `
+                      <button type="button" data-open-drawer="${iso}" class="flex flex-col justify-between gap-2 p-3 text-left min-h-[128px] cursor-pointer transition-colors ${isToday ? 'bg-[#BEF264]/18' : inM ? 'bg-white hover:bg-[#F7F8FA]' : 'bg-[#F7F8FA]/70 opacity-65'}">
+                        <div class="space-y-1.5 w-full">
+                          <div class="flex items-center justify-between gap-1">
+                            <span class="text-xs font-bold tabular-nums ${isToday ? 'px-2 py-0.5 rounded-full bg-[#141519] text-[#BEF264]' : 'text-[#141519]'}">${getWeekdayLabel(iso)} ${formatDM(iso)}</span>
+                            ${d.status ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full ${sm.badge}">${sm.label}</span>` : ''}
+                          </div>
+                          ${d.habits.length > 0 ? `<ul class="space-y-1">${d.habits.slice(0,2).map(h => `<li class="text-[11px] leading-snug truncate ${h.done ? 'line-through text-[#94A3B8]' : 'text-[#334155]'}">• ${escapeHtml(h.text)}</li>`).join('')}${d.habits.length > 2 ? `<li class="text-[10.5px] text-[#94A3B8]">+${d.habits.length - 2} việc</li>` : ''}</ul>` : `<p class="text-[11px] text-[#CBD5E1]">Trống</p>`}
+                        </div>
+                        <div class="text-[10.5px] text-[#94A3B8] tabular-nums flex items-center justify-between w-full">
+                          <span>${d.habits.filter(h=>h.done).length}/${d.habits.length}</span>
+                          ${d.journal ? '<span class="text-[#141519] font-semibold">Nhật ký</span>' : ''}
+                        </div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        container.querySelectorAll('[data-select-month]').forEach(b => b.addEventListener('click', () => { state.selectedMonth = b.dataset.selectMonth; saveState(); renderMonthlyView(); }));
+        container.querySelectorAll('[data-open-drawer]').forEach(b => b.addEventListener('click', () => openDayDrawer(b.dataset.openDrawer)));
+      }
+
+      // ---- VIEW 5: ANALYTICS & FINAL MEASURE ----
+      function renderAnalyticsView() {
+        const container = document.getElementById('view-analytics');
+        container.innerHTML = `
+          <div class="edu-card p-5 space-y-4">
+            <div>
+              <h2 class="text-[15px] font-bold text-[#141519]">Final Measure — Kết quả thực tế cuối 12 tuần (ô A28)</h2>
+              <p class="text-xs text-[#64748B]">Tự lưu và ghi thẳng vào ô A28 trên Google Sheet khi đã kết nối.</p>
+            </div>
+            <div class="space-y-3">
+              ${GOAL_META.map(g => `
+                <div class="space-y-1">
+                  <label for="fm-${g.id}" class="text-xs font-bold text-[#141519]">${g.priority}: ${g.short}</label>
+                  <textarea id="fm-${g.id}" data-fm-goal="${g.id}" rows="2" placeholder="Ghi kết quả cuối 12 tuần cho ${g.short}..."
+                    class="w-full px-3.5 py-2.5 rounded-2xl border border-[#E2E8F0] bg-[#F7F8FA] text-xs text-[#141519]">${escapeHtml(state.finalMeasure[g.id] || '')}</textarea>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="edu-card p-5 space-y-4">
+            <div>
+              <h2 class="text-[15px] font-bold text-[#141519]">Sao lưu &amp; Quản lý dữ liệu</h2>
+              <p class="text-xs text-[#64748B]">Xuất CSV dán vào Google Sheets hoặc sao lưu file JSON cá nhân.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button type="button" id="export-json-btn" class="px-4 py-2 rounded-full bg-[#141519] text-[#BEF264] text-xs font-bold cursor-pointer">Tải backup JSON</button>
+              <label class="px-4 py-2 rounded-full bg-[#F7F8FA] border border-[#EEF0F4] text-xs font-bold text-[#141519] cursor-pointer">Nhập JSON<input type="file" id="import-json-input" accept="application/json" class="sr-only" /></label>
+              <button type="button" id="export-csv-btn" class="px-4 py-2 rounded-full bg-[#F7F8FA] border border-[#EEF0F4] text-xs font-bold text-[#141519] cursor-pointer">Xuất CSV</button>
+              <button type="button" id="open-sync-from-analytics" class="px-4 py-2 rounded-full bg-[#BEF264] text-[#141519] text-xs font-bold cursor-pointer">Cài đặt đồng bộ Sheet</button>
+              <button type="button" id="reset-default-btn" class="ml-auto px-3.5 py-2 rounded-full bg-[#FEE2E2] text-[#991B1B] text-xs font-bold cursor-pointer">Khôi phục gốc</button>
+            </div>
+          </div>
+        `;
+        document.getElementById('open-sync-from-analytics')?.addEventListener('click', openSyncModal);
+        container.querySelectorAll('[data-fm-goal]').forEach(ta => {
+          let tId;
+          ta.addEventListener('input', () => {
+            state.finalMeasure[ta.dataset.fmGoal] = ta.value;
+            clearTimeout(tId);
+            tId = setTimeout(() => { saveState(); pushToSheet({ action: 'updateFinalMeasure', finalMeasure: state.finalMeasure }); }, 850);
+          });
+        });
+        document.getElementById('export-json-btn')?.addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = `12-week-study-tracker-${TODAY_ISO}.json`; a.click(); URL.revokeObjectURL(u);
+        });
+        document.getElementById('import-json-input')?.addEventListener('change', e => {
+          const file = e.target.files?.[0]; if (!file) return;
+          const r = new FileReader();
+          r.onload = () => {
+            try {
+              const p = JSON.parse(String(r.result)); if (!Array.isArray(p.actions)) throw new Error();
+              state = { ...createDefaultState(), ...p }; saveState(); renderAll(); showToast('Đã khôi phục dữ liệu từ file JSON.');
+            } catch { showToast('File JSON không hợp lệ.'); }
+          };
+          r.readAsText(file);
+        });
+        document.getElementById('export-csv-btn')?.addEventListener('click', () => {
+          const headers = ['Goal','Action','Due',...Array.from({length:12},(_,i)=>[`W${i+1} Plan`,`W${i+1} Reality`]).flat()];
+          const esc = v => `"${String(v).replace(/"/g,'""')}"`;
+          const rows = [headers.map(esc).join(','), ...state.actions.map(a => [GOAL_META.find(x=>x.id===a.goalId)?.short||'', a.title, a.due, ...a.weeks.flatMap(w=>[w.plan?'TRUE':'FALSE',w.reality?'TRUE':'FALSE'])].map(esc).join(','))];
+          const blob = new Blob(['\ufeff' + rows.join('\n')], { type: 'text/csv;charset=utf-8' });
+          const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = `12-week-tracker-${TODAY_ISO}.csv`; a.click(); URL.revokeObjectURL(u);
+        });
+        document.getElementById('reset-default-btn')?.addEventListener('click', () => {
+          if (!confirm('Khôi phục dữ liệu cục bộ về trạng thái ban đầu?')) return;
+          state = createDefaultState(); saveState(); renderAll(); showToast('Đã khôi phục dữ liệu cục bộ.');
+        });
+      }
+
+      // ---- Drawer & Modals ----
+      function openDayDrawer(iso) {
+        drawerDateIso = iso;
+        document.getElementById('drawer-title').textContent = `${getWeekdayFull(iso)}, ${formatDMY(iso)}`;
+        const wi = getWeekIndexForDate(state.startDate, iso);
+        document.getElementById('drawer-subtitle').textContent = wi >= 0 ? `Tuần ${wi + 1} / 12` : 'Ngoài khung 12 tuần';
+        const body = document.getElementById('drawer-body');
+        body.innerHTML = `<div class="edu-card p-4">${renderDayDetailHTML(iso)}</div>`;
+        bindDayEditorEvents(body);
+        document.getElementById('day-drawer-backdrop').classList.remove('hidden');
+        document.getElementById('day-drawer').classList.remove('hidden');
+      }
+      function closeDayDrawer() {
+        drawerDateIso = null;
+        document.getElementById('day-drawer-backdrop').classList.add('hidden');
+        document.getElementById('day-drawer').classList.add('hidden');
+      }
+      document.getElementById('drawer-close').addEventListener('click', closeDayDrawer);
+      document.getElementById('day-drawer-backdrop').addEventListener('click', closeDayDrawer);
+
+      const syncBackdrop = document.getElementById('sync-modal-backdrop');
+      const syncFeedback = document.getElementById('sync-modal-feedback');
+      function showSyncFeedback(msg, tone) {
+        syncFeedback.className = `text-xs p-3 rounded-2xl border ${tone === 'success' ? 'bg-[#E9FCEB] border-[#BBF7D0] text-[#166534]' : tone === 'error' ? 'bg-[#FEE2E2] border-[#FECACA] text-[#991B1B]' : 'bg-[#F7F8FA] border-[#EEF0F4] text-[#141519]'}`;
+        syncFeedback.textContent = msg;
+        syncFeedback.classList.remove('hidden');
+      }
+      function openSyncModal() {
+        document.getElementById('sync-url-input').value = syncCfg.url || '';
+        document.getElementById('sync-secret-input').value = syncCfg.secret || '';
+        syncFeedback.classList.add('hidden');
+        syncBackdrop.classList.remove('hidden');
+        document.getElementById('sync-url-input').focus();
+      }
+      function closeSyncModal() { syncBackdrop.classList.add('hidden'); }
+      document.getElementById('sidebar-sync-btn').addEventListener('click', openSyncModal);
+      document.getElementById('header-sync-pill').addEventListener('click', openSyncModal);
+      document.getElementById('sidebar-pull-btn').addEventListener('click', () => pullFromSheet(false));
+      document.getElementById('sync-modal-close').addEventListener('click', closeSyncModal);
+      syncBackdrop.addEventListener('click', e => { if (e.target === syncBackdrop) closeSyncModal(); });
+      document.getElementById('sync-pull-now-btn').addEventListener('click', async () => {
+        const url = document.getElementById('sync-url-input').value.trim();
+        const secret = document.getElementById('sync-secret-input').value.trim();
+        if (!url) return showSyncFeedback('Vui lòng dán URL Apps Script trước.', 'error');
+        syncCfg = { url, secret }; saveSyncCfg();
+        const ok = await pullFromSheet(true);
+        showSyncFeedback(ok ? 'Đã kéo dữ liệu mới nhất từ Google Sheet!' : `Lỗi: ${syncRuntime.lastError}`, ok ? 'success' : 'error');
+      });
+      document.getElementById('sync-disconnect-btn').addEventListener('click', () => {
+        syncCfg = {}; saveSyncCfg();
+        syncRuntime = { status: 'disconnected', lastSync: null, inFlight: 0, lastError: '' };
+        renderSyncIndicators();
+        showSyncFeedback('Đã ngắt kết nối Google Sheet.', 'neutral');
+      });
+      document.getElementById('sync-config-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const url = document.getElementById('sync-url-input').value.trim();
+        const secret = document.getElementById('sync-secret-input').value.trim();
+        if (!url) return showSyncFeedback('Vui lòng nhập URL Web App hợp lệ.', 'error');
+        showSyncFeedback('Đang kiểm tra và đồng bộ từ Google Sheet...', 'neutral');
+        syncCfg = { url, secret }; saveSyncCfg();
+        const ok = await pullFromSheet(true);
+        if (ok) { showSyncFeedback('Kết nối thành công! Web đã đồng bộ 2 chiều với Google Sheet.', 'success'); setTimeout(closeSyncModal, 1000); }
+        else showSyncFeedback(`Kết nối thất bại: ${syncRuntime.lastError}`, 'error');
+      });
+
+      // Mobile Sidebar Drawer
+      const sidebar = document.getElementById('left-sidebar');
+      const mBackdrop = document.getElementById('mobile-nav-backdrop');
+      function openMobileNav() { sidebar.classList.remove('-translate-x-full'); mBackdrop.classList.remove('hidden'); }
+      function closeMobileNav() { sidebar.classList.add('-translate-x-full'); mBackdrop.classList.add('hidden'); }
+      document.getElementById('mobile-nav-open').addEventListener('click', openMobileNav);
+      document.getElementById('mobile-nav-close').addEventListener('click', closeMobileNav);
+      mBackdrop.addEventListener('click', closeMobileNav);
+
+      // Search input
+      document.getElementById('global-search').addEventListener('input', e => {
+        state.searchQuery = e.target.value;
+        if (state.activeTab === 'dashboard') renderDashboardView();
+        else if (state.activeTab === 'matrix') renderMatrixView();
+      });
+
+      // Navigation tabs
+      const TAB_TITLES = {
+        dashboard: 'Tổng quan học tập 12 tuần',
+        today: 'Lịch học hôm nay & Nhật ký',
+        matrix: 'Ma trận 12 tuần (Plan → Reality)',
+        monthly: 'Lịch theo dõi theo tháng',
+        analytics: 'Tổng kết Final Measure & Dữ liệu'
+      };
+
+      document.querySelectorAll('[data-nav-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.navTab;
+          saveState();
+          closeMobileNav();
+          renderAll();
+        });
+      });
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          if (!syncBackdrop.classList.contains('hidden')) closeSyncModal();
+          else if (drawerDateIso) closeDayDrawer();
+          else closeMobileNav();
+        }
+      });
+
+      function renderAll() {
+        const wRange = getWeekRange(state.startDate, state.selectedWeek - 1);
+        document.getElementById('page-title').textContent = TAB_TITLES[state.activeTab] || TAB_TITLES.dashboard;
+        document.getElementById('page-subtitle').textContent = `Slow is fine, as long as you don't stop · Tuần ${state.selectedWeek} (${wRange.label})`;
+        document.getElementById('sidebar-week-pill').textContent = `W${state.selectedWeek}/12`;
+
+        document.querySelectorAll('[data-nav-tab]').forEach(btn => {
+          if (btn.dataset.navTab === state.activeTab) btn.setAttribute('aria-current', 'page');
+          else btn.removeAttribute('aria-current');
+        });
+
+        renderSyncIndicators();
+        renderRightWidgets();
+
+        for (const t of ['dashboard', 'today', 'matrix', 'monthly', 'analytics']) {
+          document.getElementById(`view-${t}`).classList.toggle('hidden', t !== state.activeTab);
+        }
+        if (state.activeTab === 'dashboard') renderDashboardView();
+        else if (state.activeTab === 'today') renderTodayView();
+        else if (state.activeTab === 'matrix') renderMatrixView();
+        else if (state.activeTab === 'monthly') renderMonthlyView();
+        else if (state.activeTab === 'analytics') renderAnalyticsView();
+
+        if (drawerDateIso) {
+          const body = document.getElementById('drawer-body');
+          body.innerHTML = `<div class="edu-card p-4">${renderDayDetailHTML(drawerDateIso)}</div>`;
+          bindDayEditorEvents(body);
+        }
+      }
+
+      renderAll();
+      if (syncCfg.url) pullFromSheet(true);
+    })();
+  </script>
+</body>
+</html>
