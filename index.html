@@ -523,6 +523,13 @@
             </button>
           </div>
           <select id="cycle-select" aria-label="Chọn đợt 12 tuần" class="w-full min-w-0 min-h-[44px] px-2.5 py-2 rounded-xl bg-[#131313] border border-white/20 text-white text-[12px] font-mono font-semibold cursor-pointer"></select>
+          <div id="sidebar-cycle-meta-row" class="flex items-center justify-between gap-2 pt-1.5 border-t border-white/10 px-1">
+            <span id="sidebar-cycle-months" class="font-mono text-[10px] text-[#A3A3A3] truncate">Tháng 12 · 1 · 2</span>
+            <button id="sidebar-delete-cycle-btn" type="button" class="hidden items-center gap-1 font-mono text-[10px] font-semibold text-white/75 hover:text-[#D2FF52] cursor-pointer shrink-0 py-1 px-1.5 rounded-lg hover:bg-white/10 transition-colors" title="Xóa đợt đang chọn">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+              <span>Xóa đợt</span>
+            </button>
+          </div>
         </div>
 
         <!-- Navigation Menu -->
@@ -795,6 +802,7 @@
           <div class="space-y-1">
             <label for="new-cycle-start" class="block micro-label font-bold text-[#131313]">NGÀY BẮT ĐẦU (W01)</label>
             <input id="new-cycle-start" name="startDate" type="date" required class="edu-input w-full px-3.5 py-2 text-sm font-mono tabular-nums" />
+            <p id="new-cycle-months-preview" class="micro-label text-[#737373] pt-0.5"></p>
           </div>
           <label class="flex items-center gap-2.5 text-xs font-semibold text-[#131313] cursor-pointer select-none min-h-[44px]">
             <input id="new-cycle-copy" name="copyActions" type="checkbox" checked class="accent-[#131313] w-5 h-5 rounded" />
@@ -804,6 +812,45 @@
           <div class="sticky bottom-0 bg-white flex items-center justify-end gap-2 pt-3 border-t border-[#E5E5E5]">
             <button type="button" id="cycle-modal-cancel" class="edu-btn-secondary px-4 text-xs font-bold cursor-pointer">Hủy</button>
             <button type="submit" id="cycle-submit-btn" class="edu-btn-lime px-5 text-xs font-bold cursor-pointer">Tạo đợt</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Safe Delete Cycle Confirmation Modal (Elastic Bottom Sheet on Mobile, Centered Modal on Desktop) -->
+    <div id="delete-cycle-modal-backdrop" class="neo-backdrop hidden fixed inset-0 z-50 bg-[#131313]/55 flex items-end sm:items-center justify-center sm:p-4">
+      <div id="delete-cycle-modal" role="dialog" aria-modal="true" aria-labelledby="delete-cycle-modal-title"
+        class="neo-sheet bg-white w-full sm:max-w-md rounded-t-[24px] sm:rounded-[24px] border-t-[2px] sm:border-[1.5px] border-[#131313] max-h-[88dvh] overflow-y-auto p-5 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4">
+        <div class="sm:hidden flex justify-center -mt-1 pb-1">
+          <span class="w-10 h-1 rounded-full bg-[#D4D4D4]"></span>
+        </div>
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span id="delete-cycle-mode-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#1C46F5] text-white micro-label font-bold">GOOGLE SHEET</span>
+            <h2 id="delete-cycle-modal-title" class="neo-display text-[22px] text-[#131313] mt-1">XÓA ĐỢT AN TOÀN</h2>
+          </div>
+          <button id="delete-cycle-modal-close" type="button" aria-label="Đóng xác nhận xóa đợt" class="w-11 h-11 rounded-full border border-[#E5E5E5] flex items-center justify-center text-[#131313] hover:bg-[#F0F0F0] cursor-pointer shrink-0">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+
+        <div id="delete-cycle-summary" class="rounded-2xl bg-[#F7F7F7] border border-[#E5E5E5] p-3.5 space-y-2.5 text-xs"></div>
+
+        <form id="delete-cycle-form" class="space-y-3.5" autocomplete="off">
+          <div class="space-y-1.5">
+            <label for="delete-cycle-confirm-input" class="block micro-label font-bold text-[#131313]">
+              NHẬP LẠI CHÍNH XÁC TÊN ĐỢT ĐỂ XÁC NHẬN:
+            </label>
+            <div id="delete-cycle-expected-name" class="font-mono text-xs font-bold px-3 py-1.5 rounded-xl bg-[#131313] text-[#D2FF52] inline-block select-all"></div>
+            <input id="delete-cycle-confirm-input" type="text" autocomplete="off" spellcheck="false" placeholder="Gõ chính xác tên đợt ở trên..."
+              class="edu-input w-full px-3.5 py-2 text-sm font-mono" />
+          </div>
+          <div id="delete-cycle-feedback" class="hidden text-xs p-3 rounded-xl border font-semibold"></div>
+          <div class="sticky bottom-0 bg-white flex items-center justify-end gap-2 pt-3 border-t border-[#E5E5E5]">
+            <button type="button" id="delete-cycle-cancel" class="edu-btn-secondary px-4 text-xs font-bold cursor-pointer">Hủy</button>
+            <button type="submit" id="delete-cycle-confirm-btn" disabled class="edu-btn-cobalt px-5 text-xs font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+              Xác nhận xóa
+            </button>
           </div>
         </form>
       </div>
@@ -1010,6 +1057,7 @@
           id: 'cycle-1',
           name: 'Đợt 1 · 12W',
           sheetName: '12-Week Tracker',
+          monthSheets: ['Tháng 12', 'Tháng 1', 'Tháng 2'],
           isPrimarySync: true,
           startDate: '2026-12-14',
           actions,
@@ -1076,6 +1124,23 @@
           const [year, month] = ym.split('-').map(Number);
           return { key: ym, label: `T${month}/${year}`, year, month };
         });
+      }
+      function getThreeConsecutiveMonthNames(startDateIso) {
+        if (!startDateIso || !/^\d{4}-\d{2}-\d{2}$/.test(startDateIso)) return [];
+        const [y, m] = startDateIso.split('-').map(Number);
+        const out = [];
+        for (let i = 0; i < 3; i++) {
+          const dt = new Date(y, m - 1 + i, 1);
+          out.push(`Tháng ${dt.getMonth() + 1}`);
+        }
+        return out;
+      }
+      function isProtectedCycle(cycle) {
+        if (!cycle) return true;
+        return cycle.id === 'cycle-1' || cycle.sheetName === '12-Week Tracker';
+      }
+      function canDeleteCycle(cycle) {
+        return Array.isArray(state.cycles) && state.cycles.length > 1 && !isProtectedCycle(cycle);
       }
       function getMonthWeeks(year, month1) {
         const first = new Date(year, month1 - 1, 1);
@@ -1154,6 +1219,7 @@
               id: 'cycle-1',
               name: 'Đợt 1 · 12W',
               sheetName: '12-Week Tracker',
+              monthSheets: ['Tháng 12', 'Tháng 1', 'Tháng 2'],
               isPrimarySync: true,
               startDate: merged.startDate || def.startDate,
               actions: Array.isArray(merged.actions) ? merged.actions : def.actions,
@@ -1166,6 +1232,11 @@
           merged.cycles.forEach(c => {
             if (!c.sheetName && (c.id === 'cycle-1' || c.isPrimarySync)) {
               c.sheetName = '12-Week Tracker';
+            }
+            if (!Array.isArray(c.monthSheets)) {
+              c.monthSheets = (c.id === 'cycle-1' || c.sheetName === '12-Week Tracker')
+                ? ['Tháng 12', 'Tháng 1', 'Tháng 2']
+                : [];
             }
           });
           const active = merged.cycles.find(c => c.id === merged.activeCycleId) || merged.cycles[0];
@@ -1454,12 +1525,12 @@
           const remote = json.data;
           syncActiveCycleFromTopLevel(state);
 
-          // Merge shared monthly days onto primary cycle and all synced cycles
-          const mergeDays = (existingDays) => {
-            const nextDays = { ...(existingDays || {}) };
-            if (remote.days && typeof remote.days === 'object') {
-              for (const [iso, rDay] of Object.entries(remote.days)) {
-                const prevHint = nextDays[iso]?.journalHint || '';
+          // Strictly isolate each cycle's own monthly days (never mix Đợt 1's Tháng 12/1/2 into other cycles)
+          const mergeCycleDays = (existingDays, remoteDaysObj) => {
+            const nextDays = {};
+            if (remoteDaysObj && typeof remoteDaysObj === 'object') {
+              for (const [iso, rDay] of Object.entries(remoteDaysObj)) {
+                const prevHint = existingDays?.[iso]?.journalHint || '';
                 nextDays[iso] = { ...rDay, journalHint: prevHint };
               }
             }
@@ -1472,14 +1543,24 @@
               const prev = state.cycles.find(c =>
                 (rc.sheetName && c.sheetName === rc.sheetName) || c.id === rc.id
               );
+              const isPrimaryRemote = rc.sheetName === '12-Week Tracker' || rc.id === 'cycle-1';
+              const remoteCycleDays = (rc.days && typeof rc.days === 'object')
+                ? rc.days
+                : (isPrimaryRemote ? (remote.days || {}) : {});
+              const monthSheets = Array.isArray(rc.monthSheets)
+                ? rc.monthSheets
+                : (prev && Array.isArray(prev.monthSheets)
+                    ? prev.monthSheets
+                    : (isPrimaryRemote ? ['Tháng 12', 'Tháng 1', 'Tháng 2'] : []));
               return {
                 id: prev ? prev.id : rc.id,
                 name: rc.name || rc.sheetName,
                 sheetName: rc.sheetName,
+                monthSheets,
                 isPrimarySync: true,
                 startDate: rc.startDate || (prev && prev.startDate) || '2026-12-14',
                 actions: Array.isArray(rc.actions) ? rc.actions : (prev ? prev.actions : []),
-                days: mergeDays(prev ? prev.days : {}),
+                days: mergeCycleDays(prev ? prev.days : {}, remoteCycleDays),
                 finalMeasure: { g1: '', g2: '', g3: '', ...(prev?.finalMeasure || {}), ...(rc.finalMeasure || {}) },
                 studyMinutesByDate: (prev && prev.studyMinutesByDate) || {}
               };
@@ -1488,10 +1569,13 @@
           } else {
             const primary = state.cycles.find(c => c.sheetName === '12-Week Tracker' || c.isPrimarySync !== false) || state.cycles[0];
             primary.sheetName = primary.sheetName || '12-Week Tracker';
+            primary.monthSheets = Array.isArray(primary.monthSheets) && primary.monthSheets.length
+              ? primary.monthSheets
+              : ['Tháng 12', 'Tháng 1', 'Tháng 2'];
             primary.isPrimarySync = true;
             if (remote.startDate) primary.startDate = remote.startDate;
             if (Array.isArray(remote.actions) && remote.actions.length > 0) primary.actions = remote.actions;
-            primary.days = mergeDays(primary.days);
+            primary.days = mergeCycleDays(primary.days, remote.days || {});
             if (remote.finalMeasure) primary.finalMeasure = { ...primary.finalMeasure, ...remote.finalMeasure };
           }
 
@@ -1524,7 +1608,16 @@
 
       function syncDay(dateIso) {
         const d = ensureDay(dateIso);
-        pushToSheet({ action: 'updateDay', dateIso, habits: d.habits, links: d.links, status: d.status, journal: d.journal });
+        const activeCycle = getActiveCycle();
+        pushToSheet({
+          action: 'updateDay',
+          dateIso,
+          monthSheets: Array.isArray(activeCycle?.monthSheets) ? activeCycle.monthSheets : [],
+          habits: d.habits,
+          links: d.links,
+          status: d.status,
+          journal: d.journal
+        });
       }
 
       // ---- Metrics & Real-Time Analytics ----
@@ -2931,6 +3024,9 @@
         const doneInMonth = getMonthDoneCount(mInfo.key);
         const monthPct = Math.round((doneInMonth / daysInMonth) * 100);
 
+        const activeCycle = getActiveCycle();
+        const linkedTabs = Array.isArray(activeCycle?.monthSheets) ? activeCycle.monthSheets : [];
+
         container.innerHTML = `
           <div class="edu-card p-3.5 flex flex-wrap items-center justify-between gap-2.5">
             <div class="flex items-center gap-1 overflow-x-auto thin-scroll p-1 rounded-full bg-[#F7F7F7] border border-[#E5E5E5] max-w-full">
@@ -2938,7 +3034,10 @@
                 m.key === mInfo.key ? 'bg-[#131313] text-[#D2FF52]' : 'text-[#737373] hover:text-[#131313]'
               }">${m.label}</button>`).join('')}
             </div>
-            <span class="px-3 py-1.5 rounded-full badge-completed micro-label font-bold tabular-nums">${doneInMonth}/${daysInMonth} (${monthPct}%)</span>
+            <div class="flex items-center gap-2 flex-wrap">
+              ${linkedTabs.length > 0 ? `<span class="px-2.5 py-1 rounded-full bg-[#F7F7F7] border border-[#E5E5E5] micro-label text-[#737373]">SHEET: <strong class="text-[#131313]">${escapeHtml(linkedTabs.join(' · '))}</strong></span>` : ''}
+              <span class="px-3 py-1.5 rounded-full badge-completed micro-label font-bold tabular-nums">${doneInMonth}/${daysInMonth} (${monthPct}%)</span>
+            </div>
           </div>
 
           <div class="space-y-4">
@@ -2997,7 +3096,7 @@
                 <span class="micro-label font-bold text-[#1C46F5]">A28 · ${escapeHtml(activeCycle.name.toUpperCase())}</span>
                 <h2 class="neo-display text-[20px] text-[#131313] mt-0.5">FINAL MEASURE</h2>
               </div>
-              ${state.cycles.length > 1 && activeCycle.sheetName !== '12-Week Tracker' && activeCycle.id !== 'cycle-1' ? `<button type="button" id="delete-cycle-btn" class="min-h-[44px] px-4 rounded-full border-[1.5px] border-[#1C46F5] text-[#1C46F5] hover:bg-[#EEF2FF] micro-label font-bold cursor-pointer">XÓA ĐỢT</button>` : ''}
+              ${canDeleteCycle(activeCycle) ? `<button type="button" id="delete-cycle-btn" class="min-h-[44px] px-4 rounded-full border-[1.5px] border-[#1C46F5] text-[#1C46F5] hover:bg-[#EEF2FF] micro-label font-bold cursor-pointer">XÓA ĐỢT</button>` : ''}
             </div>
             <div class="space-y-3.5">
               ${GOAL_META.map(g => `
@@ -3024,15 +3123,8 @@
             </div>
           </div>
         `;
-        document.getElementById('delete-cycle-btn')?.addEventListener('click', async () => {
-          if (!confirm(`Xóa "${activeCycle.name}"${activeCycle.sheetName && syncCfg.url ? ` (và tab "${activeCycle.sheetName}" trên Google Sheet)` : ''}?`)) return;
-          if (activeCycle.sheetName && syncCfg.url) {
-            const res = await pushToSheet({ action: 'deleteCycle', sheetName: activeCycle.sheetName });
-            if (!res) return;
-          }
-          state.cycles = state.cycles.filter(c => c.id !== activeCycle.id);
-          applyCycleToTopLevel(state, state.cycles[0]);
-          saveState(); renderAll(); showToast('Đã xóa đợt.');
+        document.getElementById('delete-cycle-btn')?.addEventListener('click', () => {
+          openDeleteCycleModal(activeCycle);
         });
         document.getElementById('open-sync-from-analytics')?.addEventListener('click', openSyncModal);
         container.querySelectorAll('[data-fm-goal]').forEach(ta => {
@@ -3073,10 +3165,12 @@
         });
       }
 
-      // ---- Multi-Cycle Selector & Modal ----
+      // ---- Multi-Cycle Selector, Create Modal & Safe Delete Modal ----
       const cycleSelect = document.getElementById('cycle-select');
       const mobileCycleSelect = document.getElementById('mobile-cycle-select');
       const cycleBackdrop = document.getElementById('cycle-modal-backdrop');
+      const sidebarDeleteCycleBtn = document.getElementById('sidebar-delete-cycle-btn');
+      const sidebarCycleMonthsEl = document.getElementById('sidebar-cycle-months');
 
       function renderCycleSelector() {
         const opts = state.cycles.map(c =>
@@ -3084,6 +3178,23 @@
         ).join('');
         cycleSelect.innerHTML = opts;
         mobileCycleSelect.innerHTML = opts;
+
+        const activeCycle = getActiveCycle();
+        if (sidebarCycleMonthsEl) {
+          const tabs = Array.isArray(activeCycle?.monthSheets) && activeCycle.monthSheets.length
+            ? activeCycle.monthSheets
+            : getThreeConsecutiveMonthNames(activeCycle?.startDate);
+          sidebarCycleMonthsEl.textContent = tabs.length ? tabs.join(' · ') : 'Chưa có tab tháng';
+        }
+        if (sidebarDeleteCycleBtn) {
+          if (canDeleteCycle(activeCycle)) {
+            sidebarDeleteCycleBtn.classList.remove('hidden');
+            sidebarDeleteCycleBtn.classList.add('inline-flex');
+          } else {
+            sidebarDeleteCycleBtn.classList.add('hidden');
+            sidebarDeleteCycleBtn.classList.remove('inline-flex');
+          }
+        }
       }
 
       function handleCycleSwitch(targetId) {
@@ -3106,6 +3217,21 @@
 
       const cycleModalFeedback = document.getElementById('cycle-modal-feedback');
       const cycleSubmitBtn = document.getElementById('cycle-submit-btn');
+      const newCycleStartInput = document.getElementById('new-cycle-start');
+      const newCycleMonthsPreview = document.getElementById('new-cycle-months-preview');
+
+      function updateNewCycleMonthsPreview() {
+        if (!newCycleMonthsPreview || !newCycleStartInput) return;
+        const mNames = getThreeConsecutiveMonthNames(newCycleStartInput.value);
+        if (!mNames.length) {
+          newCycleMonthsPreview.textContent = '';
+          return;
+        }
+        newCycleMonthsPreview.textContent = syncCfg.url
+          ? `Tự tạo thêm 3 tab tháng: ${mNames.join(' · ')}`
+          : `Khung 3 tháng: ${mNames.join(' · ')} (Offline)`;
+      }
+      newCycleStartInput?.addEventListener('change', updateNewCycleMonthsPreview);
 
       function showCycleFeedback(msg, tone) {
         if (!cycleModalFeedback) return;
@@ -3124,7 +3250,8 @@
         const nextNum = state.cycles.length + 1;
         const lastStart = state.cycles[state.cycles.length - 1]?.startDate || TODAY_ISO;
         document.getElementById('new-cycle-name').value = `Đợt ${nextNum} · 12W`;
-        document.getElementById('new-cycle-start').value = addDays(lastStart, 84);
+        newCycleStartInput.value = addDays(lastStart, 84);
+        updateNewCycleMonthsPreview();
         if (cycleModalFeedback) cycleModalFeedback.classList.add('hidden');
         if (cycleSubmitBtn) {
           cycleSubmitBtn.disabled = false;
@@ -3142,12 +3269,12 @@
       document.getElementById('new-cycle-form').addEventListener('submit', async e => {
         e.preventDefault();
         const name = document.getElementById('new-cycle-name').value.trim();
-        const startDate = document.getElementById('new-cycle-start').value;
+        const startDate = newCycleStartInput.value;
         const copyActions = document.getElementById('new-cycle-copy').checked;
         if (!name || !startDate) return;
         syncActiveCycleFromTopLevel(state);
 
-        // Connected to Google Sheet -> MUST create real tab via SyncAPI.gs first; NEVER silent local fallback!
+        // Connected to Google Sheet -> MUST create real tab + 3 month tabs via SyncAPI.gs first; NEVER silent local fallback!
         if (syncCfg.url) {
           const activeCycle = getActiveCycle();
           const sourceSheetName = (activeCycle && activeCycle.sheetName) || '12-Week Tracker';
@@ -3155,7 +3282,7 @@
             cycleSubmitBtn.disabled = true;
             cycleSubmitBtn.textContent = 'Đang tạo trên Sheet...';
           }
-          showCycleFeedback('Đang tạo tab đợt mới trên Google Sheet...', 'neutral');
+          showCycleFeedback('Đang tạo tab tổng và 3 tab tháng mới trên Google Sheet...', 'neutral');
           syncRuntime.inFlight++;
           renderSyncIndicators();
           try {
@@ -3182,10 +3309,14 @@
             }
 
             const remoteCycle = data.cycle || {};
+            const createdMonths = Array.isArray(data.monthSheets)
+              ? data.monthSheets
+              : (Array.isArray(remoteCycle.monthSheets) ? remoteCycle.monthSheets : []);
             const newCycle = {
               id: remoteCycle.id || `sheet-${data.sheetName}`,
               name: remoteCycle.name || data.sheetName,
               sheetName: data.sheetName,
+              monthSheets: createdMonths,
               isPrimarySync: true,
               startDate: remoteCycle.startDate || startDate,
               actions: Array.isArray(remoteCycle.actions) ? remoteCycle.actions : [],
@@ -3208,7 +3339,11 @@
             saveState();
             closeCycleModal();
             renderAll();
-            showToast(`Đã tạo tab "${data.sheetName}" trên Google Sheet!`);
+            const monthSuffix = createdMonths.length ? ` + ${createdMonths.length} tab tháng (${createdMonths.join(', ')})` : '';
+            showToast(`Đã tạo "${data.sheetName}"${monthSuffix}!`);
+            if (Array.isArray(data.warnings) && data.warnings.length > 0) {
+              showToast(`Lưu ý: ${data.warnings.join(' ')}`);
+            }
           } catch (err) {
             const rawMsg = String(err && err.message ? err.message : err);
             const hint = /không được hỗ trợ/i.test(rawMsg)
@@ -3238,6 +3373,7 @@
           id: `cycle-${Date.now()}`,
           name,
           sheetName: null,
+          monthSheets: [],
           isPrimarySync: false,
           startDate,
           actions: clonedActions,
@@ -3253,6 +3389,202 @@
         closeCycleModal();
         renderAll();
         showToast(`Đã tạo "${name}" (chế độ Offline).`);
+      });
+
+      // ---- Safe Delete Cycle Modal ----
+      const deleteCycleBackdrop = document.getElementById('delete-cycle-modal-backdrop');
+      const deleteCycleSummary = document.getElementById('delete-cycle-summary');
+      const deleteCycleModeBadge = document.getElementById('delete-cycle-mode-badge');
+      const deleteCycleExpectedName = document.getElementById('delete-cycle-expected-name');
+      const deleteCycleConfirmInput = document.getElementById('delete-cycle-confirm-input');
+      const deleteCycleConfirmBtn = document.getElementById('delete-cycle-confirm-btn');
+      const deleteCycleFeedback = document.getElementById('delete-cycle-feedback');
+      let pendingDeleteCycleId = null;
+
+      function showDeleteCycleFeedback(msg, tone) {
+        if (!deleteCycleFeedback) return;
+        deleteCycleFeedback.className = `text-xs p-3 rounded-xl border font-semibold ${
+          tone === 'error'
+            ? 'bg-[#EEF2FF] border-[#1C46F5] text-[#1C46F5]'
+            : tone === 'success'
+              ? 'bg-[#D2FF52] border-[#131313] text-[#131313]'
+              : 'bg-[#F7F7F7] border-[#E5E5E5] text-[#131313]'
+        }`;
+        deleteCycleFeedback.textContent = msg;
+        deleteCycleFeedback.classList.remove('hidden');
+      }
+
+      function openDeleteCycleModal(cycle) {
+        const target = cycle || getActiveCycle();
+        if (!canDeleteCycle(target)) {
+          showToast('Không thể xóa Đợt 1 (12-Week Tracker) hoặc đợt duy nhất.');
+          return;
+        }
+        pendingDeleteCycleId = target.id;
+        const isSheetBacked = Boolean(target.sheetName && syncCfg.url);
+        const linkedMonths = Array.isArray(target.monthSheets) ? target.monthSheets : [];
+
+        if (deleteCycleModeBadge) {
+          deleteCycleModeBadge.textContent = isSheetBacked ? 'GOOGLE SHEET · XÓA TAB THẬT' : 'BẢN NHÁP LOCAL';
+          deleteCycleModeBadge.className = `inline-flex items-center px-2.5 py-0.5 rounded-full micro-label font-bold ${
+            isSheetBacked ? 'bg-[#1C46F5] text-white' : 'bg-[#131313] text-[#D2FF52]'
+          }`;
+        }
+
+        if (deleteCycleSummary) {
+          if (isSheetBacked) {
+            deleteCycleSummary.innerHTML = `
+              <div class="space-y-1">
+                <div class="micro-label font-bold text-[#737373]">TAB TỔNG SẼ XÓA TRÊN GOOGLE SHEET</div>
+                <div class="font-mono font-bold text-[#131313] px-2.5 py-1.5 rounded-xl bg-white border border-[#E5E5E5]">${escapeHtml(target.sheetName)}</div>
+              </div>
+              <div class="space-y-1">
+                <div class="micro-label font-bold text-[#737373]">CÁC TAB THÁNG ĐI KÈM SẼ XÓA (${linkedMonths.length})</div>
+                ${linkedMonths.length > 0
+                  ? `<div class="flex flex-wrap gap-1.5">${linkedMonths.map(m => `<span class="px-2.5 py-1 rounded-full bg-white border border-[#131313] font-mono text-[11px] font-bold text-[#131313]">${escapeHtml(m)}</span>`).join('')}</div>`
+                  : `<p class="text-[#737373]">Chưa ghi nhận tab tháng riêng (API sẽ tự kiểm tra và chỉ xóa tab thuộc riêng đợt này).</p>`}
+              </div>
+              <p class="text-[11px] text-[#737373] pt-1.5 border-t border-[#E5E5E5] leading-relaxed">
+                Tab gốc <strong class="text-[#131313]">12-Week Tracker</strong>, <strong class="text-[#131313]">Hướng Dẫn Sử Dụng</strong> và bộ <strong class="text-[#131313]">Tháng 12 / 1 / 2</strong> của Đợt 1 luôn được khóa bảo vệ.
+              </p>
+            `;
+          } else {
+            deleteCycleSummary.innerHTML = `
+              <div class="space-y-1">
+                <div class="micro-label font-bold text-[#737373]">BẢN NHÁP LOCAL SẼ XÓA KHỎI TRÌNH DUYỆT</div>
+                <div class="font-mono font-bold text-[#131313] px-2.5 py-1.5 rounded-xl bg-white border border-[#E5E5E5]">${escapeHtml(target.name)}</div>
+              </div>
+              <p class="text-[11px] text-[#737373] leading-relaxed">
+                Đợt này chỉ lưu trên trình duyệt (localStorage), không tác động tới Google Sheet. Sau khi xóa sẽ quay về Đợt 1.
+              </p>
+            `;
+          }
+        }
+
+        if (deleteCycleExpectedName) deleteCycleExpectedName.textContent = target.name;
+        if (deleteCycleConfirmInput) deleteCycleConfirmInput.value = '';
+        if (deleteCycleConfirmBtn) {
+          deleteCycleConfirmBtn.disabled = true;
+          deleteCycleConfirmBtn.textContent = 'Xác nhận xóa';
+        }
+        if (deleteCycleFeedback) deleteCycleFeedback.classList.add('hidden');
+
+        closeMobileNav();
+        openAnimatedBackdrop(deleteCycleBackdrop);
+        setTimeout(() => deleteCycleConfirmInput?.focus(), 120);
+      }
+
+      function closeDeleteCycleModal() {
+        pendingDeleteCycleId = null;
+        closeAnimatedBackdrop(deleteCycleBackdrop);
+      }
+
+      sidebarDeleteCycleBtn?.addEventListener('click', () => openDeleteCycleModal(getActiveCycle()));
+      document.getElementById('delete-cycle-modal-close')?.addEventListener('click', closeDeleteCycleModal);
+      document.getElementById('delete-cycle-cancel')?.addEventListener('click', closeDeleteCycleModal);
+      deleteCycleBackdrop?.addEventListener('click', e => { if (e.target === deleteCycleBackdrop) closeDeleteCycleModal(); });
+
+      deleteCycleConfirmInput?.addEventListener('input', () => {
+        const target = state.cycles.find(c => c.id === pendingDeleteCycleId);
+        if (!target || !deleteCycleConfirmBtn) return;
+        deleteCycleConfirmBtn.disabled = deleteCycleConfirmInput.value.trim() !== target.name.trim();
+      });
+
+      document.getElementById('delete-cycle-form')?.addEventListener('submit', async e => {
+        e.preventDefault();
+        const target = state.cycles.find(c => c.id === pendingDeleteCycleId);
+        if (!canDeleteCycle(target)) {
+          showDeleteCycleFeedback('Không thể xóa Đợt 1 hoặc đợt duy nhất còn lại.', 'error');
+          return;
+        }
+        if (deleteCycleConfirmInput.value.trim() !== target.name.trim()) {
+          showDeleteCycleFeedback('Tên đợt xác nhận chưa khớp chính xác.', 'error');
+          return;
+        }
+
+        const isSheetBacked = Boolean(target.sheetName && syncCfg.url);
+
+        // Synced Google Sheet cycle -> MUST succeed on SyncAPI.gs before removing from UI!
+        if (isSheetBacked) {
+          if (deleteCycleConfirmBtn) {
+            deleteCycleConfirmBtn.disabled = true;
+            deleteCycleConfirmBtn.textContent = 'Đang xóa trên Sheet...';
+          }
+          showDeleteCycleFeedback(`Đang xóa "${target.sheetName}" và các tab tháng riêng trên Google Sheet...`, 'neutral');
+          syncRuntime.inFlight++;
+          renderSyncIndicators();
+          try {
+            const res = await fetch(syncCfg.url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({
+                action: 'deleteCycle',
+                sheetName: target.sheetName,
+                monthSheets: Array.isArray(target.monthSheets) ? target.monthSheets : [],
+                secret: syncCfg.secret || ''
+              })
+            });
+            let data;
+            try {
+              data = await res.json();
+            } catch {
+              throw new Error(`Phản hồi không phải JSON hợp lệ (HTTP ${res.status}).`);
+            }
+            if (!data || !data.ok) {
+              throw new Error((data && data.error) || 'Apps Script từ chối yêu cầu xóa đợt.');
+            }
+
+            syncRuntime.status = 'connected';
+            syncRuntime.lastSync = nowHHMM();
+            syncRuntime.lastError = '';
+
+            state.cycles = state.cycles.filter(c => c.id !== target.id);
+            const fallbackPrimary = state.cycles.find(c => isProtectedCycle(c)) || state.cycles[0];
+            applyCycleToTopLevel(state, fallbackPrimary);
+            state.goalFilter = 'all';
+            prevMetrics = { actualPct: 0, timePct: 0, currentStreak: 0, bestStreak: 0, weekScore: 0, totalDoneDays: 0, goals: {} };
+            pendingSwap = { targetId: 'main-workspace', dir: 'up' };
+            saveState();
+            closeDeleteCycleModal();
+            renderAll();
+
+            const deletedList = Array.isArray(data.deletedSheets) && data.deletedSheets.length
+              ? data.deletedSheets
+              : [target.sheetName];
+            showToast(`Đã xóa trên Sheet: ${deletedList.join(', ')}.`);
+            if (Array.isArray(data.warnings) && data.warnings.length > 0) {
+              showToast(`Cảnh báo giữ lại tab: ${data.warnings.join(' ')}`);
+            }
+          } catch (err) {
+            const rawMsg = String(err && err.message ? err.message : err);
+            const fullErr = `Xóa đợt trên Google Sheet thất bại (giữ nguyên dữ liệu): ${rawMsg}`;
+            syncRuntime.status = 'error';
+            syncRuntime.lastError = rawMsg;
+            showDeleteCycleFeedback(fullErr, 'error');
+            showToast(fullErr);
+          } finally {
+            syncRuntime.inFlight = Math.max(0, syncRuntime.inFlight - 1);
+            if (deleteCycleConfirmBtn) {
+              deleteCycleConfirmBtn.textContent = 'Xác nhận xóa';
+              const stillExists = state.cycles.find(c => c.id === pendingDeleteCycleId);
+              deleteCycleConfirmBtn.disabled = !stillExists || deleteCycleConfirmInput.value.trim() !== stillExists.name.trim();
+            }
+            renderSyncIndicators();
+          }
+          return;
+        }
+
+        // LOCAL-only draft deletion
+        state.cycles = state.cycles.filter(c => c.id !== target.id);
+        const fallbackPrimary = state.cycles.find(c => isProtectedCycle(c)) || state.cycles[0];
+        applyCycleToTopLevel(state, fallbackPrimary);
+        state.goalFilter = 'all';
+        prevMetrics = { actualPct: 0, timePct: 0, currentStreak: 0, bestStreak: 0, weekScore: 0, totalDoneDays: 0, goals: {} };
+        pendingSwap = { targetId: 'main-workspace', dir: 'up' };
+        saveState();
+        closeDeleteCycleModal();
+        renderAll();
+        showToast(`Đã xóa đợt cục bộ "${target.name}" và quay về ${fallbackPrimary.name}.`);
       });
 
       // ---- Drawer & Sync Modal ----
@@ -3368,7 +3700,8 @@
 
       document.addEventListener('keydown', e => {
         if (e.key === 'Escape') {
-          if (!cycleBackdrop.classList.contains('hidden')) closeCycleModal();
+          if (deleteCycleBackdrop && !deleteCycleBackdrop.classList.contains('hidden')) closeDeleteCycleModal();
+          else if (!cycleBackdrop.classList.contains('hidden')) closeCycleModal();
           else if (!syncBackdrop.classList.contains('hidden')) closeSyncModal();
           else if (drawerDateIso) closeDayDrawer();
           else closeMobileNav();
