@@ -52,17 +52,57 @@ function checkSecret_(token) {
   return String(token || "") === String(SYNC_SECRET);
 }
 
+function normalizeTextKey_(str) {
+  var s = String(str || "").trim();
+  if (typeof s.normalize === "function") {
+    s = s.normalize("NFC");
+  }
+  return s.replace(/\s+/g, " ").toLowerCase();
+}
+
+function stripDiacritics_(str) {
+  var s = String(str || "").trim();
+  if (typeof s.normalize === "function") {
+    s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
+  return s.replace(/đ/g, "d").replace(/Đ/g, "D").replace(/\s+/g, " ").toLowerCase();
+}
+
+function findSheetFlexible_(ss, name) {
+  var raw = String(name || "").trim();
+  if (!raw) return null;
+  var exact = ss.getSheetByName(raw);
+  if (exact) return exact;
+  var targetNorm = normalizeTextKey_(raw);
+  var sheets = ss.getSheets();
+  for (var i = 0; i < sheets.length; i++) {
+    if (normalizeTextKey_(sheets[i].getName()) === targetNorm) return sheets[i];
+  }
+  return null;
+}
+
+function parseMonthNumberFromTabName_(name) {
+  var stripped = stripDiacritics_(name);
+  var m = stripped.match(/^thang\s*0*(\d{1,2})(?:\b|$)/);
+  if (!m) return 0;
+  var num = Number(m[1]);
+  return (num >= 1 && num <= 12) ? num : 0;
+}
+
 function formatDateISO_(val, tz) {
   if (val instanceof Date && !isNaN(val.getTime())) {
     return Utilities.formatDate(val, tz, "yyyy-MM-dd");
   }
   if (typeof val === "string") {
-    var m = val.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-    if (m) {
-      return m[3] + "-" + ("0" + m[2]).slice(-2) + "-" + ("0" + m[1]).slice(-2);
+    var txt = val.trim();
+    var mDmy = txt.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+    if (mDmy) {
+      return mDmy[3] + "-" + ("0" + mDmy[2]).slice(-2) + "-" + ("0" + mDmy[1]).slice(-2);
     }
-    var mIso = val.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
-    if (mIso) return val.trim();
+    var mIso = txt.match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+    if (mIso) {
+      return mIso[1] + "-" + ("0" + mIso[2]).slice(-2) + "-" + ("0" + mIso[3]).slice(-2);
+    }
   }
   return "";
 }
@@ -171,34 +211,28 @@ function formatFinalMeasure_(fm) {
 
 function getMonthlySheets_(ss) {
   return ss.getSheets().filter(function (sh) {
-    return /^Tháng\s+\d+/i.test(sh.getName().trim());
+    return parseMonthNumberFromTabName_(sh.getName()) > 0;
   });
 }
 
 function sheetExistsCaseInsensitive_(ss, name) {
-  var target = String(name || "").trim().toLowerCase();
-  if (!target) return false;
-  var sheets = ss.getSheets();
-  for (var i = 0; i < sheets.length; i++) {
-    if (sheets[i].getName().trim().toLowerCase() === target) return true;
-  }
-  return false;
+  return Boolean(findSheetFlexible_(ss, name));
 }
 
 function isPrimaryMonthSheetName_(name) {
-  var lower = String(name || "").trim().toLowerCase();
+  var stripped = stripDiacritics_(name);
   for (var i = 0; i < PRIMARY_MONTH_SHEETS.length; i++) {
-    if (PRIMARY_MONTH_SHEETS[i].toLowerCase() === lower) return true;
+    if (stripDiacritics_(PRIMARY_MONTH_SHEETS[i]) === stripped) return true;
   }
   return false;
 }
 
 function isProtectedSheetName_(name) {
-  var lower = String(name || "").trim().toLowerCase();
-  if (!lower) return true;
-  if (lower === TRACKER_SHEET_NAME.toLowerCase()) return true;
-  if (lower === GUIDE_SHEET_NAME.toLowerCase()) return true;
-  if (isPrimaryMonthSheetName_(lower)) return true;
+  var stripped = stripDiacritics_(name);
+  if (!stripped) return true;
+  if (stripped === stripDiacritics_(TRACKER_SHEET_NAME)) return true;
+  if (stripped === stripDiacritics_(GUIDE_SHEET_NAME)) return true;
+  if (isPrimaryMonthSheetName_(name)) return true;
   return false;
 }
 
@@ -302,21 +336,38 @@ function buildMonthTabName_(ss, monthNum, cycleName) {
 function pickMonthlyTemplateSheet_(ss) {
   var preferred = ["Tháng 1", "Tháng 2", "Tháng 12"];
   for (var i = 0; i < preferred.length; i++) {
-    var sh = ss.getSheetByName(preferred[i]);
+    var sh = findSheetFlexible_(ss, preferred[i]);
     if (sh) return sh;
   }
   var allMonthly = getMonthlySheets_(ss);
-  return allMonthly.length ? allMonthly[0] : null;
+  if (allMonthly.length) return allMonthly[0];
+
+  // Fallback: detect any non-tracker sheet that has "NGÀY" rows in column A
+  var sheets = ss.getSheets();
+  for (var j = 0; j < sheets.length; j++) {
+    var cand = sheets[j];
+    var cName = cand.getName().trim();
+    if (stripDiacritics_(cName) === stripDiacritics_(TRACKER_SHEET_NAME)) continue;
+    if (stripDiacritics_(cName) === stripDiacritics_(GUIDE_SHEET_NAME)) continue;
+    var rMax = Math.min(Math.max(cand.getLastRow(), 1), cand.getMaxRows(), 30);
+    if (rMax < 6) continue;
+    var colA = cand.getRange(1, 1, rMax, 1).getValues();
+    for (var r = 0; r < colA.length; r++) {
+      if (stripDiacritics_(colA[r][0]) === "ngay") return cand;
+    }
+  }
+  return null;
 }
 
 function inspectSheetPrimaryYearMonth_(sh, tz) {
-  var lastRow = Math.min(sh.getLastRow(), 65);
-  if (lastRow < 6) return null;
-  var vals = sh.getRange(1, 1, lastRow, 8).getValues();
+  var lastRow = Math.min(Math.max(sh.getLastRow(), 1), sh.getMaxRows(), 75);
+  var lastCol = Math.min(Math.max(sh.getLastColumn(), 8), sh.getMaxColumns());
+  if (lastRow < 6 || lastCol < 2) return null;
+  var vals = sh.getRange(1, 1, lastRow, Math.min(lastCol, 8)).getValues();
   var counts = {};
   for (var r = 0; r < vals.length; r++) {
-    if (String(vals[r][0] || "").trim().toUpperCase() !== "NGÀY") continue;
-    for (var c = 1; c <= 7; c++) {
+    if (stripDiacritics_(vals[r][0]) !== "ngay") continue;
+    for (var c = 1; c < vals[r].length; c++) {
       var iso = formatDateISO_(vals[r][c], tz);
       if (!iso) continue;
       var ym = iso.slice(0, 7);
@@ -356,6 +407,9 @@ function rewriteTrackerFormulaRef_(formula, oldTrackerName, newTrackerName) {
 }
 
 function createMonthTabFromTemplate_(ss, templateSheet, targetTabName, year, month1, cycleSheetName, sourceTrackerName, tz) {
+  Logger.log("[MonthTab] Nhân bản từ mẫu '%s' -> '%s' (%s-%s) cho đợt '%s'",
+    templateSheet.getName(), targetTabName, year, ("0" + month1).slice(-2), cycleSheetName);
+
   var newSh = templateSheet.copyTo(ss);
   try {
     newSh.setName(targetTabName);
@@ -364,24 +418,31 @@ function createMonthTabFromTemplate_(ss, templateSheet, targetTabName, year, mon
     throw new Error("Không thể đặt tên tab tháng '" + targetTabName + "': " + String(renameErr && renameErr.message ? renameErr.message : renameErr));
   }
 
-  var maxRow = Math.min(Math.max(newSh.getLastRow(), 45), 75);
-  var maxCol = Math.min(Math.max(newSh.getLastColumn(), 8), 16);
-  var fullRange = newSh.getRange(1, 1, maxRow, maxCol);
+  var sheetMaxRows = Math.max(1, newSh.getMaxRows());
+  var sheetMaxCols = Math.max(1, newSh.getMaxColumns());
+  var readRows = Math.min(sheetMaxRows, Math.max(newSh.getLastRow(), 1), 80);
+  var readCols = Math.min(sheetMaxCols, Math.max(newSh.getLastColumn(), 8), 20);
+  var fullRange = newSh.getRange(1, 1, readRows, readCols);
   var vals = fullRange.getValues();
   var formulas = fullRange.getFormulas();
 
-  // 1. Locate all "NGÀY" rows
+  // 1. Locate all "NGÀY" rows in Column A (Unicode NFC/NFD safe)
   var ngayRows = []; // 0-indexed row indices
   for (var r = 0; r < vals.length; r++) {
-    if (String(vals[r][0] || "").trim().toUpperCase() === "NGÀY") {
+    if (stripDiacritics_(vals[r][0]) === "ngay") {
       ngayRows.push(r);
     }
   }
-  var headerLimitRow = ngayRows.length ? ngayRows[0] : Math.min(4, vals.length);
+  if (ngayRows.length === 0) {
+    try { ss.deleteSheet(newSh); } catch (ignoreDel) {}
+    throw new Error("Tab tháng mẫu '" + templateSheet.getName() + "' không có dòng 'NGÀY' ở cột A để cập nhật lịch.");
+  }
 
-  // 2. Rewrite formulas pointing to '12-Week Tracker' -> new cycleSheetName, and update header month/year labels
+  var headerLimitRow = ngayRows[0];
+
+  // 2. Rewrite formulas referencing '12-Week Tracker' -> cycleSheetName & update header month/year labels
   for (var rr = 0; rr < vals.length; rr++) {
-    for (var cc = 0; cc < maxCol; cc++) {
+    for (var cc = 0; cc < readCols; cc++) {
       var f = formulas[rr][cc];
       if (f) {
         var rewritten = rewriteTrackerFormulaRef_(f, sourceTrackerName, cycleSheetName);
@@ -396,8 +457,10 @@ function createMonthTabFromTemplate_(ss, templateSheet, targetTabName, year, mon
           newSh.getRange(rr + 1, cc + 1).setValue(new Date(year, month1 - 1, 1));
         } else if (typeof cellVal === "string" && cellVal.trim()) {
           var updatedText = cellVal;
-          if (/tháng\s*\d{1,2}/i.test(updatedText)) {
-            updatedText = updatedText.replace(/(THÁNG|Tháng|tháng)\s*\d{1,2}(\s*[\/\-–—·]\s*20\d{2})?/g, function (match, word, yrPart) {
+          var strippedCell = stripDiacritics_(updatedText);
+          if (/thang\s*0*\d{1,2}/.test(strippedCell)) {
+            var nfcText = typeof updatedText.normalize === "function" ? updatedText.normalize("NFC") : updatedText;
+            updatedText = nfcText.replace(/(THÁNG|Tháng|tháng|THANG|Thang|thang)\s*0*\d{1,2}(\s*[\/\-–—·]\s*20\d{2})?/g, function (match, word, yrPart) {
               var replaced = word + " " + month1;
               if (yrPart) {
                 replaced += yrPart.replace(/20\d{2}/, String(year));
@@ -418,24 +481,40 @@ function createMonthTabFromTemplate_(ss, templateSheet, targetTabName, year, mon
     }
   }
 
-  // 3. Populate Mon-Sun week dates & clear old habits/links/status/journal
+  // 3. Compute Mon-Sun week dates for (year, month1)
   var weeks = getMonthWeeksDates_(year, month1);
 
-  // If the calendar month needs 6 week blocks and template only has 5, clone the last block cleanly
-  if (ngayRows.length > 0 && weeks.length > ngayRows.length) {
+  // If the month spans 6 Mon-Sun weeks (e.g. May 2027) and template has only 5 blocks, safely clone the last block
+  if (weeks.length > ngayRows.length) {
     var stride = ngayRows.length >= 2 ? (ngayRows[1] - ngayRows[0]) : 6;
     if (stride < 5) stride = 5;
+    var copyCols = Math.min(sheetMaxCols, Math.max(newSh.getLastColumn(), 8));
+
     while (ngayRows.length < weeks.length) {
       var lastNgayIdx = ngayRows[ngayRows.length - 1];
-      var hasTopLabel = lastNgayIdx > 0 && /TUẦN|WEEK/i.test(String(vals[lastNgayIdx - 1] ? vals[lastNgayIdx - 1][0] : ""));
+      var topRowText = lastNgayIdx > 0 && vals[lastNgayIdx - 1] ? stripDiacritics_(vals[lastNgayIdx - 1][0]) : "";
+      var hasTopLabel = lastNgayIdx > 0 && /(tuan|week)/.test(topRowText);
       var srcStartRow = (hasTopLabel ? lastNgayIdx - 1 : lastNgayIdx) + 1; // 1-indexed
       var blockHeight = hasTopLabel ? 6 : 5;
       var dstStartRow = srcStartRow + stride;
-      if (newSh.getMaxRows() < dstStartRow + blockHeight) {
-        newSh.insertRowsAfter(newSh.getMaxRows(), (dstStartRow + blockHeight) - newSh.getMaxRows() + 2);
+
+      // Expand copyCols if any merged range in the source block extends beyond copyCols
+      var srcProbeRange = newSh.getRange(srcStartRow, 1, blockHeight, copyCols);
+      var srcMerges = srcProbeRange.getMergedRanges();
+      for (var sm = 0; sm < srcMerges.length; sm++) {
+        var mLastCol = srcMerges[sm].getLastColumn();
+        if (mLastCol > copyCols && mLastCol <= sheetMaxCols) {
+          copyCols = mLastCol;
+        }
       }
-      newSh.getRange(srcStartRow, 1, blockHeight, Math.min(maxCol, 8))
-        .copyTo(newSh.getRange(dstStartRow, 1, blockHeight, Math.min(maxCol, 8)));
+
+      if (newSh.getMaxRows() < dstStartRow + blockHeight + 1) {
+        newSh.insertRowsAfter(newSh.getMaxRows(), (dstStartRow + blockHeight + 2) - newSh.getMaxRows());
+      }
+      var dstRange = newSh.getRange(dstStartRow, 1, blockHeight, copyCols);
+      try { dstRange.breakApart(); } catch (ignoreBreak) {}
+      newSh.getRange(srcStartRow, 1, blockHeight, copyCols).copyTo(dstRange);
+
       if (hasTopLabel) {
         var newWeekNum = ngayRows.length + 1;
         var labelCell = newSh.getRange(dstStartRow, 1);
@@ -444,21 +523,45 @@ function createMonthTabFromTemplate_(ss, templateSheet, targetTabName, year, mon
           labelCell.setValue(oldLabel.replace(/\d+/, String(newWeekNum)));
         }
       }
-      ngayRows.push((hasTopLabel ? dstStartRow : dstStartRow - 1));
+      ngayRows.push(hasTopLabel ? dstStartRow : (dstStartRow - 1));
     }
   }
 
+  // 4. Batch-populate dates and batch-reset the 4 data rows (THÓI QUEN NHỎ, LINK, TRẠNG THÁI, NHẬT KÝ)
   for (var w = 0; w < ngayRows.length; w++) {
     var sheetNgayRow = ngayRows[w] + 1; // 1-indexed
-    // Clear 4 data rows: THÓI QUEN NHỎ, LINK TÀI LIỆU, TRẠNG THÁI, NHẬT KÝ (cols B..H)
-    newSh.getRange(sheetNgayRow + 1, 2, 4, 7).clearContent();
+    if (sheetNgayRow + 4 > newSh.getMaxRows()) {
+      newSh.insertRowsAfter(newSh.getMaxRows(), (sheetNgayRow + 4) - newSh.getMaxRows() + 1);
+    }
+
     if (w < weeks.length) {
       newSh.getRange(sheetNgayRow, 2, 1, 7).setValues([weeks[w]]);
     } else {
       newSh.getRange(sheetNgayRow, 2, 1, 7).clearContent();
     }
+
+    var dataBlock = newSh.getRange(sheetNgayRow + 1, 2, 4, 7);
+    var blockVals = dataBlock.getValues();
+    var blockFormulas = dataBlock.getFormulas();
+    var resetGrid = [];
+    for (var dr = 0; dr < 4; dr++) {
+      var resetRow = [];
+      for (var dc = 0; dc < 7; dc++) {
+        var bf = blockFormulas[dr][dc];
+        if (bf && bf.charAt(0) === "=") {
+          resetRow.push(rewriteTrackerFormulaRef_(bf, sourceTrackerName, cycleSheetName));
+        } else if (typeof blockVals[dr][dc] === "boolean") {
+          resetRow.push(false);
+        } else {
+          resetRow.push("");
+        }
+      }
+      resetGrid.push(resetRow);
+    }
+    dataBlock.setValues(resetGrid);
   }
 
+  Logger.log("[MonthTab] Đã tạo xong tab '%s' (%s block tuần)", targetTabName, ngayRows.length);
   return newSh;
 }
 
@@ -467,29 +570,32 @@ function createMonthTabsForCycle_(ss, cycleSheetName, startDateIso, reuseExistin
   var templateMonth = pickMonthlyTemplateSheet_(ss);
   var warnings = [];
   if (!templateMonth) {
-    warnings.push("Không tìm thấy tab tháng mẫu (Tháng 12 / Tháng 1 / Tháng 2) để nhân bản.");
-    return { monthSheets: [], createdSheets: [], reusedSheets: [], warnings: warnings };
+    var allNames = ss.getSheets().map(function (s) { return s.getName(); }).join(", ");
+    throw new Error("Không tìm thấy tab tháng mẫu (Tháng 12 / Tháng 1 / Tháng 2) để nhân bản. Các tab hiện có: [" + allNames + "]");
   }
 
   var months3 = getThreeConsecutiveMonths_(startDateIso);
+  Logger.log("[CreateMonthTabs] Đợt='%s' | startDate='%s' | Mẫu='%s' | 3 tháng mục tiêu=%s",
+    cycleSheetName, startDateIso, templateMonth.getName(), JSON.stringify(months3));
+
   var registry = loadCycleMonthsMap_();
   var otherOwned = {};
   for (var cKey in registry) {
-    if (cKey === cycleSheetName) continue;
+    if (normalizeTextKey_(cKey) === normalizeTextKey_(cycleSheetName)) continue;
     var arr = registry[cKey] || [];
     for (var j = 0; j < arr.length; j++) {
-      otherOwned[String(arr[j] || "").trim().toLowerCase()] = cKey;
+      otherOwned[normalizeTextKey_(arr[j])] = cKey;
     }
   }
 
   var existingForThis = Array.isArray(registry[cycleSheetName]) ? registry[cycleSheetName] : [];
   var monthSheets = [];
-  var createdSheets = [];
+  var createdMonthTabs = [];
   var reusedSheets = [];
-  var cycleTag = extractShortCycleTag_(cycleSheetName).toLowerCase();
+  var cycleTagStripped = stripDiacritics_(extractShortCycleTag_(cycleSheetName));
 
   // Keep newly created month tabs ordered right after the cycle tracker sheet
-  var anchorSh = ss.getSheetByName(cycleSheetName);
+  var anchorSh = findSheetFlexible_(ss, cycleSheetName);
 
   for (var i = 0; i < months3.length; i++) {
     var targetYm = months3[i];
@@ -498,7 +604,7 @@ function createMonthTabsForCycle_(ss, cycleSheetName, startDateIso, reuseExistin
     if (reuseExistingForSameCycle) {
       // 1) Check already-registered tabs for this cycle
       for (var eIdx = 0; eIdx < existingForThis.length; eIdx++) {
-        var regSh = ss.getSheetByName(existingForThis[eIdx]);
+        var regSh = findSheetFlexible_(ss, existingForThis[eIdx]);
         if (!regSh) continue;
         var info = inspectSheetPrimaryYearMonth_(regSh, tz);
         if (info && info.year === targetYm.year && info.month === targetYm.month) {
@@ -512,10 +618,11 @@ function createMonthTabsForCycle_(ss, cycleSheetName, startDateIso, reuseExistin
         for (var mIdx = 0; mIdx < allMonthly.length; mIdx++) {
           var cand = allMonthly[mIdx];
           var cName = cand.getName().trim();
-          var cLower = cName.toLowerCase();
-          if (isPrimaryMonthSheetName_(cName) || otherOwned[cLower]) continue;
-          var isTaggedForThis = cLower.indexOf("(" + cycleTag + ")") !== -1;
-          var isPlainMatch = cLower === ("tháng " + targetYm.month);
+          var cNorm = normalizeTextKey_(cName);
+          var cStripped = stripDiacritics_(cName);
+          if (isPrimaryMonthSheetName_(cName) || otherOwned[cNorm]) continue;
+          var isTaggedForThis = cStripped.indexOf("(" + cycleTagStripped + ")") !== -1;
+          var isPlainMatch = cStripped === ("thang " + targetYm.month);
           if (!isTaggedForThis && !isPlainMatch) continue;
           var cInfo = inspectSheetPrimaryYearMonth_(cand, tz);
           if (cInfo && cInfo.year === targetYm.year && cInfo.month === targetYm.month) {
@@ -527,9 +634,11 @@ function createMonthTabsForCycle_(ss, cycleSheetName, startDateIso, reuseExistin
     }
 
     if (matchedExistingName) {
+      Logger.log("[CreateMonthTabs] Tái sử dụng tab tháng đã tồn tại cho %s-%s: '%s'",
+        targetYm.year, targetYm.month, matchedExistingName);
       monthSheets.push(matchedExistingName);
       reusedSheets.push(matchedExistingName);
-      var reusedSh = ss.getSheetByName(matchedExistingName);
+      var reusedSh = findSheetFlexible_(ss, matchedExistingName);
       if (reusedSh) anchorSh = reusedSh;
       continue;
     }
@@ -553,17 +662,21 @@ function createMonthTabsForCycle_(ss, cycleSheetName, startDateIso, reuseExistin
         ss.setActiveSheet(createdSh);
         ss.moveActiveSheet(targetPos);
       }
-    } catch (ignoreMove) {}
+    } catch (moveErr) {
+      warnings.push("Đã tạo tab '" + newTabName + "' nhưng không di chuyển được vị trí: " + String(moveErr && moveErr.message ? moveErr.message : moveErr));
+    }
     anchorSh = createdSh;
 
     monthSheets.push(newTabName);
-    createdSheets.push(newTabName);
+    createdMonthTabs.push(newTabName);
   }
 
   registerCycleMonths_(cycleSheetName, monthSheets);
   return {
+    templateSheetName: templateMonth.getName(),
     monthSheets: monthSheets,
-    createdSheets: createdSheets,
+    createdMonthTabs: createdMonthTabs,
+    createdSheets: createdMonthTabs,
     reusedSheets: reusedSheets,
     warnings: warnings
   };
@@ -574,13 +687,14 @@ function readDaysFromSheets_(sheets, tz) {
   for (var s = 0; s < (sheets || []).length; s++) {
     var sh = sheets[s];
     if (!sh) continue;
-    var lastRow = Math.min(sh.getLastRow(), 75);
-    if (lastRow < 12) continue;
-    var vals = sh.getRange(1, 1, lastRow, 8).getValues();
+    var lastRow = Math.min(Math.max(sh.getLastRow(), 1), sh.getMaxRows(), 80);
+    var lastCol = Math.min(Math.max(sh.getLastColumn(), 8), sh.getMaxColumns());
+    if (lastRow < 6 || lastCol < 2) continue;
+    var vals = sh.getRange(1, 1, lastRow, Math.min(lastCol, 8)).getValues();
     for (var r = 0; r < vals.length; r++) {
-      if (String(vals[r][0] || "").trim().toUpperCase() !== "NGÀY") continue;
+      if (stripDiacritics_(vals[r][0]) !== "ngay") continue;
       if (r + 4 >= vals.length) continue;
-      for (var c = 1; c <= 7; c++) {
+      for (var c = 1; c < vals[r].length; c++) {
         var iso = formatDateISO_(vals[r][c], tz);
         if (!iso) continue;
         var habitsRaw = vals[r + 1][c];
@@ -607,17 +721,18 @@ function readDaysFromSheets_(sheets, tz) {
 function resolveCycleMonthlySheets_(ss, cycleSheetName, startDateIso, tz, registryMap) {
   var map = registryMap || loadCycleMonthsMap_();
   var targetName = String(cycleSheetName || "").trim() || TRACKER_SHEET_NAME;
-  var isPrimary = targetName === TRACKER_SHEET_NAME;
+  var targetNorm = normalizeTextKey_(targetName);
+  var isPrimary = stripDiacritics_(targetName) === stripDiacritics_(TRACKER_SHEET_NAME);
 
   // Build lookup of tabs explicitly registered to OTHER cycles
   var ownedByOther = {};
   for (var k in map) {
-    if (k === targetName) continue;
+    if (normalizeTextKey_(k) === targetNorm) continue;
     var list = map[k] || [];
     for (var j = 0; j < list.length; j++) {
       var n = String(list[j] || "").trim();
-      if (n && ss.getSheetByName(n)) {
-        ownedByOther[n.toLowerCase()] = k;
+      if (n && findSheetFlexible_(ss, n)) {
+        ownedByOther[normalizeTextKey_(n)] = k;
       }
     }
   }
@@ -627,15 +742,24 @@ function resolveCycleMonthlySheets_(ss, cycleSheetName, startDateIso, tz, regist
   function pushSheet(sh) {
     if (!sh) return;
     var n = sh.getName().trim();
-    if (seen[n.toLowerCase()]) return;
-    seen[n.toLowerCase()] = true;
+    var nNorm = normalizeTextKey_(n);
+    if (seen[nNorm]) return;
+    seen[nNorm] = true;
     resolved.push(sh);
   }
 
-  // 1. Registered sheets for this cycle
+  // 1. Registered sheets for this cycle (exact or normalized key)
   var registered = Array.isArray(map[targetName]) ? map[targetName] : [];
+  if (!registered.length) {
+    for (var rk in map) {
+      if (normalizeTextKey_(rk) === targetNorm && Array.isArray(map[rk])) {
+        registered = map[rk];
+        break;
+      }
+    }
+  }
   for (var i = 0; i < registered.length; i++) {
-    var regSh = ss.getSheetByName(registered[i]);
+    var regSh = findSheetFlexible_(ss, registered[i]);
     if (regSh) pushSheet(regSh);
   }
 
@@ -643,8 +767,8 @@ function resolveCycleMonthlySheets_(ss, cycleSheetName, startDateIso, tz, regist
   if (isPrimary) {
     for (var p = 0; p < PRIMARY_MONTH_SHEETS.length; p++) {
       var pName = PRIMARY_MONTH_SHEETS[p];
-      if (ownedByOther[pName.toLowerCase()]) continue;
-      var pSh = ss.getSheetByName(pName);
+      if (ownedByOther[normalizeTextKey_(pName)]) continue;
+      var pSh = findSheetFlexible_(ss, pName);
       if (pSh) pushSheet(pSh);
     }
     if (resolved.length > 0) return resolved;
@@ -659,22 +783,23 @@ function resolveCycleMonthlySheets_(ss, cycleSheetName, startDateIso, tz, regist
       ymSet[months3[m].year + "-" + ("0" + months3[m].month).slice(-2)] = true;
       monthNumSet[months3[m].month] = true;
     }
-    var tagLower = extractShortCycleTag_(targetName).toLowerCase();
+    var tagStripped = stripDiacritics_(extractShortCycleTag_(targetName));
     var allMonthly = getMonthlySheets_(ss);
     for (var a = 0; a < allMonthly.length; a++) {
       var cand = allMonthly[a];
       var cName = cand.getName().trim();
-      var cLower = cName.toLowerCase();
-      if (seen[cLower] || ownedByOther[cLower]) continue;
+      var cNorm = normalizeTextKey_(cName);
+      var cStripped = stripDiacritics_(cName);
+      if (seen[cNorm] || ownedByOther[cNorm]) continue;
       if (!isPrimary && isPrimaryMonthSheetName_(cName)) continue;
 
-      if (!isPrimary && cLower.indexOf("(" + tagLower + ")") !== -1) {
+      if (!isPrimary && cStripped.indexOf("(" + tagStripped + ")") !== -1) {
         pushSheet(cand);
         continue;
       }
 
-      var mMatch = cName.match(/^Tháng\s+(\d{1,2})/i);
-      if (mMatch && monthNumSet[Number(mMatch[1])]) {
+      var mNum = parseMonthNumberFromTabName_(cName);
+      if (mNum > 0 && monthNumSet[mNum]) {
         var info = inspectSheetPrimaryYearMonth_(cand, tz);
         if (info && ymSet[info.key]) {
           pushSheet(cand);
@@ -713,9 +838,10 @@ function makeUniqueSheetName_(ss, baseName) {
 
 function isTrackerSheet_(sh, tz) {
   var name = sh.getName().trim();
-  if (name === TRACKER_SHEET_NAME) return true;
-  if (/^Tháng\s+\d+/i.test(name)) return false;
-  if (sh.getLastRow() < 26 || sh.getLastColumn() < 27) return false;
+  if (stripDiacritics_(name) === stripDiacritics_(TRACKER_SHEET_NAME)) return true;
+  if (stripDiacritics_(name) === stripDiacritics_(GUIDE_SHEET_NAME)) return false;
+  if (parseMonthNumberFromTabName_(name) > 0) return false;
+  if (sh.getMaxRows() < 26 || sh.getMaxColumns() < 27) return false;
   var b1 = formatDateISO_(sh.getRange("B1").getValue(), tz);
   if (!b1) return false;
   var a28 = String(sh.getRange("A28").getValue() || "");
@@ -832,22 +958,36 @@ function createNewCycle_(ss, payload) {
   }
 
   newSheet.getRange("A28").setValue(formatFinalMeasure_({ g1: "", g2: "", g3: "" }));
-
-  var parsed = readTrackerSheetData_(newSheet, tz);
-  var monthRes = createMonthTabsForCycle_(ss, targetSheetName, parsed.startDate, false);
   SpreadsheetApp.flush();
 
+  var startDateIso = formatDateISO_(startDateObj, tz) || rawStart;
+  var parsed = readTrackerSheetData_(newSheet, tz);
+  parsed.startDate = startDateIso;
+
+  var monthRes = createMonthTabsForCycle_(ss, targetSheetName, startDateIso, false);
+  SpreadsheetApp.flush();
+
+  if (!monthRes.monthSheets || monthRes.monthSheets.length < 3) {
+    throw new Error(
+      "Đã tạo tab tổng '" + targetSheetName + "' nhưng không tạo đủ 3 tab tháng (chỉ có " +
+      (monthRes.monthSheets ? monthRes.monthSheets.length : 0) + "/3)."
+    );
+  }
+
   return {
+    cycleSheetName: targetSheetName,
     sheetName: targetSheetName,
+    createdMonthTabs: monthRes.createdMonthTabs,
     monthSheets: monthRes.monthSheets,
-    warnings: monthRes.warnings,
+    warnings: monthRes.warnings || [],
+    error: "",
     cycle: {
       id: "sheet-" + targetSheetName,
       name: targetSheetName,
       sheetName: targetSheetName,
       monthSheets: monthRes.monthSheets,
       isPrimarySync: true,
-      startDate: parsed.startDate,
+      startDate: startDateIso,
       actions: parsed.actions,
       days: {},
       finalMeasure: parsed.finalMeasure,
@@ -857,42 +997,71 @@ function createNewCycle_(ss, payload) {
 }
 
 /**
- * Hàm chạy tay 1 lần trong Apps Script Editor để tạo bù ngay 3 tab tháng (vd: Tháng 3, Tháng 4, Tháng 5)
+ * Hàm chạy tay 1 lần trong Apps Script Editor để tạo bù ngay 3 tab tháng (Tháng 3, Tháng 4, Tháng 5)
  * cho tab "Đợt 2 · 12W" đang có sẵn mà không cần xóa tạo lại.
  */
 function createMissingMonthTabsForDot2() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var tz = ss.getSpreadsheetTimeZone() || "Asia/Ho_Chi_Minh";
+  var allSheets = ss.getSheets();
+  var allNames = allSheets.map(function (s) { return s.getName(); });
+  Logger.log("[Dot2Backfill] Bắt đầu. Tất cả tab hiện có (%s): %s", allNames.length, JSON.stringify(allNames));
 
-  var tracker = ss.getSheetByName("Đợt 2 · 12W");
+  // 1. Tìm đúng tab "Đợt 2 · 12W" (hỗ trợ cả dấu chấm giữa "·", dấu "-" hoặc không dấu)
+  var tracker = findSheetFlexible_(ss, "Đợt 2 · 12W");
   if (!tracker) {
-    var trackers = getTrackerSheets_(ss, tz);
-    for (var i = 0; i < trackers.length; i++) {
-      var n = trackers[i].getName().trim();
-      if (n !== TRACKER_SHEET_NAME && /Đợt\s*2/i.test(n)) {
-        tracker = trackers[i];
+    for (var i = 0; i < allSheets.length; i++) {
+      var sh = allSheets[i];
+      var name = sh.getName().trim();
+      var stripped = stripDiacritics_(name);
+      if (stripped === stripDiacritics_(TRACKER_SHEET_NAME)) continue;
+      if (stripped === stripDiacritics_(GUIDE_SHEET_NAME)) continue;
+      if (parseMonthNumberFromTabName_(name) > 0) continue;
+      if (/\bdot\s*2\b/.test(stripped)) {
+        tracker = sh;
         break;
       }
     }
   }
   if (!tracker) {
-    throw new Error("Không tìm thấy tab 'Đợt 2 · 12W' trên Google Sheet.");
+    var notFoundErr = "Không tìm thấy tab 'Đợt 2 · 12W' (hoặc tab Đợt 2) trên Google Sheet. Các tab hiện có: " + JSON.stringify(allNames);
+    Logger.log("[Dot2Backfill] LỖI: %s", notFoundErr);
+    throw new Error(notFoundErr);
   }
 
   var cycleSheetName = tracker.getName().trim();
-  var startDateIso = formatDateISO_(tracker.getRange("B1").getValue(), tz) || "2027-03-08";
-  var res = createMonthTabsForCycle_(ss, cycleSheetName, startDateIso, true);
-  SpreadsheetApp.flush();
+  var rawB1 = tracker.getRange("B1").getValue();
+  var startDateIso = formatDateISO_(rawB1, tz) || "2027-03-08";
+  Logger.log("[Dot2Backfill] Đã tìm thấy tab nguồn: '%s' | B1=%s | startDate=%s",
+    cycleSheetName, String(rawB1), startDateIso);
 
-  Logger.log(
-    "Đã tạo bù tab tháng cho '%s' (startDate=%s) -> monthSheets=%s | created=%s | reused=%s",
-    cycleSheetName,
-    startDateIso,
-    JSON.stringify(res.monthSheets),
-    JSON.stringify(res.createdSheets),
-    JSON.stringify(res.reusedSheets)
-  );
-  return res;
+  try {
+    var res = createMonthTabsForCycle_(ss, cycleSheetName, startDateIso, true);
+    SpreadsheetApp.flush();
+    Logger.log(
+      "[Dot2Backfill] THÀNH CÔNG! tabNguồn='%s' | mẫuTháng='%s' | createdMonthTabs=%s | reused=%s | monthSheets=%s | warnings=%s",
+      cycleSheetName,
+      res.templateSheetName,
+      JSON.stringify(res.createdMonthTabs),
+      JSON.stringify(res.reusedSheets),
+      JSON.stringify(res.monthSheets),
+      JSON.stringify(res.warnings)
+    );
+    return {
+      ok: true,
+      cycleSheetName: cycleSheetName,
+      templateSheetName: res.templateSheetName,
+      createdMonthTabs: res.createdMonthTabs,
+      reusedSheets: res.reusedSheets,
+      monthSheets: res.monthSheets,
+      warnings: res.warnings
+    };
+  } catch (err) {
+    Logger.log("[Dot2Backfill] LỖI khi tạo bù 3 tab tháng: %s\nStack: %s",
+      String(err && err.message ? err.message : err),
+      String(err && err.stack ? err.stack : ""));
+    throw err;
+  }
 }
 
 function deleteCycle_(ss, payload) {
@@ -1108,13 +1277,14 @@ function updateDayInMonthlySheets_(ss, payload) {
 
   for (var s = 0; s < monthlySheets.length; s++) {
     var sh = monthlySheets[s];
-    var lastRow = Math.min(sh.getLastRow(), 75);
-    if (lastRow < 12) continue;
-    var vals = sh.getRange(1, 1, lastRow, 8).getValues();
+    var lastRow = Math.min(Math.max(sh.getLastRow(), 1), sh.getMaxRows(), 80);
+    var lastCol = Math.min(Math.max(sh.getLastColumn(), 8), sh.getMaxColumns());
+    if (lastRow < 6 || lastCol < 2) continue;
+    var vals = sh.getRange(1, 1, lastRow, Math.min(lastCol, 8)).getValues();
     for (var r = 0; r < vals.length; r++) {
-      if (String(vals[r][0] || "").trim().toUpperCase() !== "NGÀY") continue;
+      if (stripDiacritics_(vals[r][0]) !== "ngay") continue;
       if (r + 4 >= vals.length) continue;
-      for (var c = 1; c <= 7; c++) {
+      for (var c = 1; c < vals[r].length; c++) {
         var iso = formatDateISO_(vals[r][c], tz);
         if (iso === targetIso) {
           var sheetRowBase = r + 2; // 1-indexed row for THÓI QUEN NHỎ
@@ -1172,9 +1342,12 @@ function doPost(e) {
       return jsonResponse_({
         ok: true,
         action: action,
+        cycleSheetName: created.cycleSheetName,
         sheetName: created.sheetName,
+        createdMonthTabs: created.createdMonthTabs || [],
         monthSheets: created.monthSheets || [],
         warnings: created.warnings || [],
+        error: created.error || "",
         cycle: created.cycle,
         serverTime: new Date().toISOString()
       });
@@ -1185,10 +1358,12 @@ function doPost(e) {
       return jsonResponse_({
         ok: true,
         action: action,
+        cycleSheetName: delResult.sheetName,
         sheetName: delResult.sheetName,
         deletedSheets: delResult.deletedSheets,
         skippedSheets: delResult.skippedSheets,
-        warnings: delResult.warnings,
+        warnings: delResult.warnings || [],
+        error: "",
         serverTime: new Date().toISOString()
       });
     }
@@ -1269,7 +1444,16 @@ function doPost(e) {
 
     throw new Error("Action không được hỗ trợ: " + action);
   } catch (err) {
-    return jsonResponse_({ ok: false, error: String(err && err.message ? err.message : err) });
+    var errMsg = String(err && err.message ? err.message : err);
+    Logger.log("[doPost] LỖI action=%s: %s", String(typeof action !== "undefined" ? action : ""), errMsg);
+    return jsonResponse_({
+      ok: false,
+      action: typeof action !== "undefined" ? action : "",
+      cycleSheetName: "",
+      createdMonthTabs: [],
+      warnings: [],
+      error: errMsg
+    });
   } finally {
     try { lock.releaseLock(); } catch (ignore) {}
   }

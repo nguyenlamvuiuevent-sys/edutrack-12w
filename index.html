@@ -3304,19 +3304,25 @@
             } catch {
               throw new Error(`Phản hồi không phải JSON hợp lệ (HTTP ${res.status}).`);
             }
-            if (!data || !data.ok || !data.sheetName) {
-              throw new Error((data && data.error) || 'Apps Script không trả về sheetName/cycle hợp lệ.');
+            const cycleSheetName = data && (data.cycleSheetName || data.sheetName);
+            if (!data || !data.ok || !cycleSheetName) {
+              throw new Error((data && data.error) || 'Apps Script không trả về cycleSheetName/createdMonthTabs hợp lệ.');
             }
 
             const remoteCycle = data.cycle || {};
-            const createdMonths = Array.isArray(data.monthSheets)
+            const createdMonthTabs = Array.isArray(data.createdMonthTabs)
+              ? data.createdMonthTabs
+              : (Array.isArray(data.monthSheets)
+                  ? data.monthSheets
+                  : (Array.isArray(remoteCycle.monthSheets) ? remoteCycle.monthSheets : []));
+            const monthSheets = Array.isArray(data.monthSheets) && data.monthSheets.length
               ? data.monthSheets
-              : (Array.isArray(remoteCycle.monthSheets) ? remoteCycle.monthSheets : []);
+              : createdMonthTabs;
             const newCycle = {
-              id: remoteCycle.id || `sheet-${data.sheetName}`,
-              name: remoteCycle.name || data.sheetName,
-              sheetName: data.sheetName,
-              monthSheets: createdMonths,
+              id: remoteCycle.id || `sheet-${cycleSheetName}`,
+              name: remoteCycle.name || cycleSheetName,
+              sheetName: cycleSheetName,
+              monthSheets,
               isPrimarySync: true,
               startDate: remoteCycle.startDate || startDate,
               actions: Array.isArray(remoteCycle.actions) ? remoteCycle.actions : [],
@@ -3339,10 +3345,15 @@
             saveState();
             closeCycleModal();
             renderAll();
-            const monthSuffix = createdMonths.length ? ` + ${createdMonths.length} tab tháng (${createdMonths.join(', ')})` : '';
-            showToast(`Đã tạo "${data.sheetName}"${monthSuffix}!`);
-            if (Array.isArray(data.warnings) && data.warnings.length > 0) {
-              showToast(`Lưu ý: ${data.warnings.join(' ')}`);
+
+            if (createdMonthTabs.length < 3) {
+              const warnDetail = Array.isArray(data.warnings) && data.warnings.length ? ` (${data.warnings.join(' ')})` : '';
+              showToast(`Lỗi thiếu tab tháng: Đã tạo "${cycleSheetName}" nhưng chỉ nhận được ${createdMonthTabs.length}/3 tab tháng${warnDetail}. Hãy cập nhật SyncAPI.gs và Deploy New version!`);
+            } else {
+              showToast(`Đã tạo "${cycleSheetName}" + 3 tab tháng (${createdMonthTabs.join(', ')})!`);
+              if (Array.isArray(data.warnings) && data.warnings.length > 0) {
+                showToast(`Lưu ý: ${data.warnings.join(' ')}`);
+              }
             }
           } catch (err) {
             const rawMsg = String(err && err.message ? err.message : err);
