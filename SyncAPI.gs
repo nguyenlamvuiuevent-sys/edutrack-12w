@@ -172,12 +172,61 @@ function getMonthlySheets_(ss) {
   });
 }
 
-function readAllState_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var tz = ss.getSpreadsheetTimeZone() || "Asia/Ho_Chi_Minh";
-  var tracker = ss.getSheetByName(TRACKER_SHEET_NAME);
-  if (!tracker) throw new Error("Không tìm thấy sheet '" + TRACKER_SHEET_NAME + "'");
+function sanitizeSheetName_(rawName) {
+  var name = String(rawName || "")
+    .replace(/[:\\\/\?\*\[\]]+/g, " ")
+    .replace(/\s+/g, " ")
+    .replace(/^'+|'+$/g, "")
+    .trim();
+  if (!name) name = "Đợt mới 12W";
+  if (name.length > 80) name = name.slice(0, 80).trim();
+  return name;
+}
 
+function makeUniqueSheetName_(ss, baseName) {
+  var existing = {};
+  var sheets = ss.getSheets();
+  for (var i = 0; i < sheets.length; i++) {
+    existing[sheets[i].getName().trim().toLowerCase()] = true;
+  }
+  if (!existing[baseName.toLowerCase()]) return baseName;
+  for (var n = 2; n <= 99; n++) {
+    var candidate = baseName + " (" + n + ")";
+    if (!existing[candidate.toLowerCase()]) return candidate;
+  }
+  return baseName + " " + String(Date.now()).slice(-4);
+}
+
+function isTrackerSheet_(sh, tz) {
+  var name = sh.getName().trim();
+  if (name === TRACKER_SHEET_NAME) return true;
+  if (/^Tháng\s+\d+/i.test(name)) return false;
+  if (sh.getLastRow() < 26 || sh.getLastColumn() < 27) return false;
+  var b1 = formatDateISO_(sh.getRange("B1").getValue(), tz);
+  if (!b1) return false;
+  var a28 = String(sh.getRange("A28").getValue() || "");
+  if (/Goal\s*1|Kết quả thực tế/i.test(a28)) return true;
+  var headerRow = sh.getRange(2, 2, 1, 6).getValues()[0].join(" ");
+  return /(Action|Due|Plan|Reality|W1|Đầu việc)/i.test(headerRow);
+}
+
+function getTrackerSheets_(ss, tz) {
+  var sheets = ss.getSheets();
+  var out = [];
+  for (var i = 0; i < sheets.length; i++) {
+    if (isTrackerSheet_(sheets[i], tz)) out.push(sheets[i]);
+  }
+  return out;
+}
+
+function resolveTrackerSheet_(ss, sheetName) {
+  var targetName = String(sheetName || "").trim() || TRACKER_SHEET_NAME;
+  var sh = ss.getSheetByName(targetName);
+  if (!sh) throw new Error("Không tìm thấy tab '" + targetName + "' trên Google Sheet.");
+  return sh;
+}
+
+function readTrackerSheetData_(tracker, tz) {
   var startDateVal = tracker.getRange("B1").getValue();
   var startDate = formatDateISO_(startDateVal, tz) || "2026-12-14";
 
@@ -208,6 +257,93 @@ function readAllState_() {
   }
 
   var finalMeasure = parseFinalMeasure_(tracker.getRange("A28").getValue());
+  return {
+    startDate: startDate,
+    actions: actions,
+    finalMeasure: finalMeasure
+  };
+}
+
+function createNewCycle_(ss, payload) {
+  var tz = ss.getSpreadsheetTimeZone() || "Asia/Ho_Chi_Minh";
+  var rawStart = String(payload.startDate || "").trim();
+  var parts = rawStart.split("-").map(Number);
+  if (parts.length !== 3 || isNaN(parts[0]) || isNaN(parts[1]) || isNaN(parts[2])) {
+    throw new Error("Ngày bắt đầu không hợp lệ (cần định dạng YYYY-MM-DD).");
+  }
+  var startDateObj = new Date(parts[0], parts[1] - 1, parts[2]);
+  if (isNaN(startDateObj.getTime())) {
+    throw new Error("Ngày bắt đầu không hợp lệ.");
+  }
+
+  var sourceName = String(payload.sourceSheetName || "").trim();
+  var templateSheet = (sourceName && ss.getSheetByName(sourceName)) || ss.getSheetByName(TRACKER_SHEET_NAME);
+  if (!templateSheet) {
+    throw new Error("Không tìm thấy tab mẫu '" + TRACKER_SHEET_NAME + "' để nhân bản đợt mới.");
+  }
+
+  var desiredBase = sanitizeSheetName_(payload.name);
+  var targetSheetName = makeUniqueSheetName_(ss, desiredBase);
+  var copyActions = payload.copyActions !== false;
+
+  var newSheet = templateSheet.copyTo(ss);
+  try {
+    newSheet.setName(targetSheetName);
+  } catch (renameErr) {
+    try { ss.deleteSheet(newSheet); } catch (ignore) {}
+    throw new Error("Không thể đặt tên tab '" + targetSheetName + "': " + String(renameErr && renameErr.message ? renameErr.message : renameErr));
+  }
+
+  // Place new cycle tab right after existing tracker tabs
+  try {
+    var existingTrackers = getTrackerSheets_(ss, tz);
+    var insertPos = Math.min(ss.getSheets().length, existingTrackers.length + 1);
+    ss.setActiveSheet(newSheet);
+    ss.moveActiveSheet(insertPos);
+  } catch (ignoreMove) {}
+
+  newSheet.getRange("B1").setValue(startDateObj);
+
+  // Reset all Plan/Reality checkboxes D3:AA26 to false
+  var falseGrid = [];
+  for (var r = 0; r < 24; r++) {
+    var rowArr = [];
+    for (var c = 0; c < 24; c++) rowArr.push(false);
+    falseGrid.push(rowArr);
+  }
+  newSheet.getRange(3, 4, 24, 24).setValues(falseGrid);
+
+  if (!copyActions) {
+    newSheet.getRange(3, 2, 24, 2).clearContent();
+  }
+
+  newSheet.getRange("A28").setValue(formatFinalMeasure_({ g1: "", g2: "", g3: "" }));
+  SpreadsheetApp.flush();
+
+  var parsed = readTrackerSheetData_(newSheet, tz);
+  return {
+    sheetName: targetSheetName,
+    cycle: {
+      id: "sheet-" + targetSheetName,
+      name: targetSheetName,
+      sheetName: targetSheetName,
+      isPrimarySync: true,
+      startDate: parsed.startDate,
+      actions: parsed.actions,
+      days: {},
+      finalMeasure: parsed.finalMeasure,
+      studyMinutesByDate: {}
+    }
+  };
+}
+
+function readAllState_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var tz = ss.getSpreadsheetTimeZone() || "Asia/Ho_Chi_Minh";
+  var tracker = ss.getSheetByName(TRACKER_SHEET_NAME);
+  if (!tracker) throw new Error("Không tìm thấy sheet '" + TRACKER_SHEET_NAME + "'");
+
+  var primaryData = readTrackerSheetData_(tracker, tz);
 
   // Read all monthly tabs (Tháng 12, Tháng 1, Tháng 2, ...)
   var days = {};
@@ -242,12 +378,32 @@ function readAllState_() {
     }
   }
 
+  // Discover all cycle tracker tabs
+  var trackerSheets = getTrackerSheets_(ss, tz);
+  var cycles = [];
+  for (var t = 0; t < trackerSheets.length; t++) {
+    var tSh = trackerSheets[t];
+    var tName = tSh.getName().trim();
+    var isDefault = tName === TRACKER_SHEET_NAME;
+    var tData = isDefault ? primaryData : readTrackerSheetData_(tSh, tz);
+    cycles.push({
+      id: isDefault ? "cycle-1" : ("sheet-" + tName),
+      name: isDefault ? "Đợt 1 · 12W" : tName,
+      sheetName: tName,
+      isPrimarySync: true,
+      startDate: tData.startDate,
+      actions: tData.actions,
+      finalMeasure: tData.finalMeasure
+    });
+  }
+
   return {
     spreadsheetName: ss.getName(),
-    startDate: startDate,
-    actions: actions,
+    startDate: primaryData.startDate,
+    actions: primaryData.actions,
     days: days,
-    finalMeasure: finalMeasure
+    finalMeasure: primaryData.finalMeasure,
+    cycles: cycles
   };
 }
 
@@ -319,14 +475,43 @@ function doPost(e) {
     }
 
     var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var tracker = ss.getSheetByName(TRACKER_SHEET_NAME);
-    if (!tracker) throw new Error("Không tìm thấy sheet '" + TRACKER_SHEET_NAME + "'");
-
     var action = payload.action;
 
     if (action === "ping") {
       return jsonResponse_({ ok: true, spreadsheetName: ss.getName(), serverTime: new Date().toISOString() });
     }
+
+    if (action === "createNewCycle") {
+      var created = createNewCycle_(ss, payload);
+      return jsonResponse_({
+        ok: true,
+        action: action,
+        sheetName: created.sheetName,
+        cycle: created.cycle,
+        serverTime: new Date().toISOString()
+      });
+    }
+
+    if (action === "deleteCycle") {
+      var targetDelName = String(payload.sheetName || "").trim();
+      if (!targetDelName || targetDelName === TRACKER_SHEET_NAME) {
+        throw new Error("Không thể xóa tab gốc '" + TRACKER_SHEET_NAME + "'.");
+      }
+      var delSh = ss.getSheetByName(targetDelName);
+      if (delSh) {
+        ss.deleteSheet(delSh);
+        SpreadsheetApp.flush();
+      }
+      return jsonResponse_({ ok: true, action: action, sheetName: targetDelName, serverTime: new Date().toISOString() });
+    }
+
+    if (action === "updateDay") {
+      var count = updateDayInMonthlySheets_(ss, payload);
+      SpreadsheetApp.flush();
+      return jsonResponse_({ ok: true, action: action, updatedSheets: count, serverTime: new Date().toISOString() });
+    }
+
+    var tracker = resolveTrackerSheet_(ss, payload.sheetName);
 
     if (action === "toggleMatrix") {
       var row = Number(payload.sheetRow);
@@ -347,7 +532,7 @@ function doPost(e) {
         tracker.getRange(row, planCol).setValue(val);
       }
       SpreadsheetApp.flush();
-      return jsonResponse_({ ok: true, action: action, serverTime: new Date().toISOString() });
+      return jsonResponse_({ ok: true, action: action, sheetName: tracker.getName(), serverTime: new Date().toISOString() });
     }
 
     if (action === "addAction") {
@@ -368,7 +553,7 @@ function doPost(e) {
       tracker.getRange(freeRow, 3).setValue(String(payload.due || "Each week").trim());
       tracker.getRange(freeRow, 4, 1, 24).setValue(false);
       SpreadsheetApp.flush();
-      return jsonResponse_({ ok: true, action: action, sheetRow: freeRow, serverTime: new Date().toISOString() });
+      return jsonResponse_({ ok: true, action: action, sheetName: tracker.getName(), sheetRow: freeRow, serverTime: new Date().toISOString() });
     }
 
     if (action === "deleteAction") {
@@ -377,7 +562,7 @@ function doPost(e) {
       tracker.getRange(delRow, 2, 1, 2).clearContent();
       tracker.getRange(delRow, 4, 1, 24).setValue(false);
       SpreadsheetApp.flush();
-      return jsonResponse_({ ok: true, action: action, serverTime: new Date().toISOString() });
+      return jsonResponse_({ ok: true, action: action, sheetName: tracker.getName(), serverTime: new Date().toISOString() });
     }
 
     if (action === "updateStartDate") {
@@ -385,19 +570,13 @@ function doPost(e) {
       if (parts.length !== 3) throw new Error("Ngày bắt đầu không hợp lệ.");
       tracker.getRange("B1").setValue(new Date(parts[0], parts[1] - 1, parts[2]));
       SpreadsheetApp.flush();
-      return jsonResponse_({ ok: true, action: action, serverTime: new Date().toISOString() });
-    }
-
-    if (action === "updateDay") {
-      var count = updateDayInMonthlySheets_(ss, payload);
-      SpreadsheetApp.flush();
-      return jsonResponse_({ ok: true, action: action, updatedSheets: count, serverTime: new Date().toISOString() });
+      return jsonResponse_({ ok: true, action: action, sheetName: tracker.getName(), serverTime: new Date().toISOString() });
     }
 
     if (action === "updateFinalMeasure") {
       tracker.getRange("A28").setValue(formatFinalMeasure_(payload.finalMeasure));
       SpreadsheetApp.flush();
-      return jsonResponse_({ ok: true, action: action, serverTime: new Date().toISOString() });
+      return jsonResponse_({ ok: true, action: action, sheetName: tracker.getName(), serverTime: new Date().toISOString() });
     }
 
     throw new Error("Action không được hỗ trợ: " + action);

@@ -492,7 +492,7 @@
 
     <!-- COLUMN 1: LEFT DARK SIDEBAR (#131313) on Desktop, Drawer on Mobile -->
     <aside id="left-sidebar" aria-label="Thanh điều hướng chính"
-      class="fixed lg:sticky top-0 left-0 z-50 lg:z-20 h-dvh w-[236px] shrink-0 bg-[#131313] text-white flex flex-col justify-between p-4 transition-transform duration-200 -translate-x-full lg:translate-x-0">
+      class="fixed lg:sticky top-0 left-0 z-50 lg:z-20 h-dvh w-[262px] shrink-0 bg-[#131313] text-white flex flex-col justify-between p-4 transition-transform duration-200 -translate-x-full lg:translate-x-0">
       <div class="space-y-5">
         <!-- Brand Header -->
         <div class="flex items-center justify-between gap-2 px-1 pt-0.5">
@@ -522,7 +522,7 @@
               <span>ĐỢT MỚI</span>
             </button>
           </div>
-          <select id="cycle-select" aria-label="Chọn đợt 12 tuần" class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[#131313] border border-white/20 text-white text-xs font-mono font-semibold cursor-pointer"></select>
+          <select id="cycle-select" aria-label="Chọn đợt 12 tuần" class="w-full min-w-0 min-h-[44px] px-2.5 py-2 rounded-xl bg-[#131313] border border-white/20 text-white text-[12px] font-mono font-semibold cursor-pointer"></select>
         </div>
 
         <!-- Navigation Menu -->
@@ -641,8 +641,8 @@
 
             <div class="flex items-center gap-2 w-full md:w-auto">
               <!-- Quick Cycle Switch on Mobile (< lg) -->
-              <div class="lg:hidden flex-1 min-w-0">
-                <select id="mobile-cycle-select" aria-label="Đổi đợt nhanh" class="w-full min-h-[44px] px-3.5 py-2 rounded-full bg-[#131313] border border-white/25 text-white micro-label font-semibold cursor-pointer"></select>
+              <div class="lg:hidden flex-1 min-w-[180px]">
+                <select id="mobile-cycle-select" aria-label="Đổi đợt nhanh" class="w-full min-h-[44px] px-3 py-2 rounded-full bg-[#131313] border border-white/25 text-white micro-label font-semibold cursor-pointer"></select>
               </div>
               <button id="mobile-new-cycle-btn" type="button" aria-label="Tạo đợt mới" class="lg:hidden w-11 h-11 rounded-full bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] flex items-center justify-center cursor-pointer shrink-0">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
@@ -800,9 +800,10 @@
             <input id="new-cycle-copy" name="copyActions" type="checkbox" checked class="accent-[#131313] w-5 h-5 rounded" />
             <span>Giữ khung đầu việc (reset Plan/Reality)</span>
           </label>
+          <div id="cycle-modal-feedback" class="hidden text-xs p-3 rounded-xl border font-semibold"></div>
           <div class="sticky bottom-0 bg-white flex items-center justify-end gap-2 pt-3 border-t border-[#E5E5E5]">
             <button type="button" id="cycle-modal-cancel" class="edu-btn-secondary px-4 text-xs font-bold cursor-pointer">Hủy</button>
-            <button type="submit" class="edu-btn-lime px-5 text-xs font-bold cursor-pointer">Tạo đợt</button>
+            <button type="submit" id="cycle-submit-btn" class="edu-btn-lime px-5 text-xs font-bold cursor-pointer">Tạo đợt</button>
           </div>
         </form>
       </div>
@@ -825,15 +826,15 @@
           </button>
         </div>
 
-        <form id="sync-config-form" class="space-y-3.5">
+        <form id="sync-config-form" class="space-y-3.5" autocomplete="off">
           <div class="space-y-1">
             <label for="sync-url-input" class="block micro-label font-bold text-[#131313]">WEB APP URL</label>
-            <input id="sync-url-input" name="url" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+            <input id="sync-url-input" name="url" type="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec"
               class="edu-input w-full px-3.5 py-2 text-xs font-mono placeholder:font-sans placeholder:text-[#737373]" />
           </div>
           <div class="space-y-1">
             <label for="sync-secret-input" class="block micro-label font-bold text-[#131313]">PIN (TÙY CHỌN)</label>
-            <input id="sync-secret-input" name="secret" type="password" placeholder="SYNC_SECRET"
+            <input id="sync-secret-input" name="secret" type="password" autocomplete="new-password" spellcheck="false" data-lpignore="true" placeholder="SYNC_SECRET"
               class="edu-input w-full px-3.5 py-2 text-xs placeholder:text-[#737373]" />
           </div>
           <div id="sync-modal-feedback" class="hidden text-xs p-3 rounded-xl border"></div>
@@ -1008,6 +1009,7 @@
         const primaryCycle = {
           id: 'cycle-1',
           name: 'Đợt 1 · 12W',
+          sheetName: '12-Week Tracker',
           isPrimarySync: true,
           startDate: '2026-12-14',
           actions,
@@ -1151,6 +1153,7 @@
             merged.cycles = [{
               id: 'cycle-1',
               name: 'Đợt 1 · 12W',
+              sheetName: '12-Week Tracker',
               isPrimarySync: true,
               startDate: merged.startDate || def.startDate,
               actions: Array.isArray(merged.actions) ? merged.actions : def.actions,
@@ -1160,6 +1163,11 @@
             }];
             merged.activeCycleId = 'cycle-1';
           }
+          merged.cycles.forEach(c => {
+            if (!c.sheetName && (c.id === 'cycle-1' || c.isPrimarySync)) {
+              c.sheetName = '12-Week Tracker';
+            }
+          });
           const active = merged.cycles.find(c => c.id === merged.activeCycleId) || merged.cycles[0];
           merged.activeCycleId = active.id;
           merged.startDate = active.startDate || merged.startDate;
@@ -1301,7 +1309,7 @@
       }
       function isActiveCycleSynced() {
         const c = getActiveCycle();
-        return Boolean(syncCfg.url && c && c.isPrimarySync !== false);
+        return Boolean(syncCfg.url && c && (c.sheetName || c.isPrimarySync !== false));
       }
 
       // Auto-focus Today on initial load
@@ -1368,7 +1376,7 @@
         if (!primarySynced) {
           sDot.className = 'w-2 h-2 rounded-full bg-white shrink-0';
           sTitle.textContent = 'Cục bộ';
-          sDesc.textContent = 'Sheet gắn Đợt 1';
+          sDesc.textContent = 'Đợt chỉ lưu cục bộ';
           sBtn.textContent = 'Cài đặt';
           sPullIcon.classList.remove('animate-spin-slow');
           hDot.className = 'w-2 h-2 rounded-full bg-white';
@@ -1405,13 +1413,15 @@
 
       async function pushToSheet(payload) {
         if (!isActiveCycleSynced()) return null;
+        const activeCycle = getActiveCycle();
+        const targetSheetName = payload.sheetName || (activeCycle && activeCycle.sheetName) || '12-Week Tracker';
         syncRuntime.inFlight++;
         renderSyncIndicators();
         try {
           const res = await fetch(syncCfg.url, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ ...payload, secret: syncCfg.secret || '' })
+            body: JSON.stringify({ ...payload, sheetName: targetSheetName, secret: syncCfg.secret || '' })
           });
           const data = await res.json();
           if (!data.ok) throw new Error(data.error || 'Sheet từ chối cập nhật');
@@ -1442,22 +1452,57 @@
           const json = await res.json();
           if (!json.ok || !json.data) throw new Error(json.error || 'Không đọc được Sheet');
           const remote = json.data;
-          const primary = state.cycles.find(c => c.isPrimarySync !== false) || state.cycles[0];
-          if (remote.startDate) primary.startDate = remote.startDate;
-          if (Array.isArray(remote.actions) && remote.actions.length > 0) primary.actions = remote.actions;
-          if (remote.days && typeof remote.days === 'object') {
-            for (const [iso, rDay] of Object.entries(remote.days)) {
-              const prevHint = primary.days[iso]?.journalHint || '';
-              primary.days[iso] = { ...rDay, journalHint: prevHint };
-            }
-          }
-          if (remote.finalMeasure) primary.finalMeasure = { ...primary.finalMeasure, ...remote.finalMeasure };
+          syncActiveCycleFromTopLevel(state);
 
-          if (state.activeCycleId === primary.id) {
-            state.startDate = primary.startDate;
-            state.actions = primary.actions;
-            state.days = primary.days;
-            state.finalMeasure = primary.finalMeasure;
+          // Merge shared monthly days onto primary cycle and all synced cycles
+          const mergeDays = (existingDays) => {
+            const nextDays = { ...(existingDays || {}) };
+            if (remote.days && typeof remote.days === 'object') {
+              for (const [iso, rDay] of Object.entries(remote.days)) {
+                const prevHint = nextDays[iso]?.journalHint || '';
+                nextDays[iso] = { ...rDay, journalHint: prevHint };
+              }
+            }
+            return nextDays;
+          };
+
+          if (Array.isArray(remote.cycles) && remote.cycles.length > 0) {
+            const localOnly = state.cycles.filter(c => !c.sheetName && c.isPrimarySync === false);
+            const mergedRemote = remote.cycles.map(rc => {
+              const prev = state.cycles.find(c =>
+                (rc.sheetName && c.sheetName === rc.sheetName) || c.id === rc.id
+              );
+              return {
+                id: prev ? prev.id : rc.id,
+                name: rc.name || rc.sheetName,
+                sheetName: rc.sheetName,
+                isPrimarySync: true,
+                startDate: rc.startDate || (prev && prev.startDate) || '2026-12-14',
+                actions: Array.isArray(rc.actions) ? rc.actions : (prev ? prev.actions : []),
+                days: mergeDays(prev ? prev.days : {}),
+                finalMeasure: { g1: '', g2: '', g3: '', ...(prev?.finalMeasure || {}), ...(rc.finalMeasure || {}) },
+                studyMinutesByDate: (prev && prev.studyMinutesByDate) || {}
+              };
+            });
+            state.cycles = [...mergedRemote, ...localOnly];
+          } else {
+            const primary = state.cycles.find(c => c.sheetName === '12-Week Tracker' || c.isPrimarySync !== false) || state.cycles[0];
+            primary.sheetName = primary.sheetName || '12-Week Tracker';
+            primary.isPrimarySync = true;
+            if (remote.startDate) primary.startDate = remote.startDate;
+            if (Array.isArray(remote.actions) && remote.actions.length > 0) primary.actions = remote.actions;
+            primary.days = mergeDays(primary.days);
+            if (remote.finalMeasure) primary.finalMeasure = { ...primary.finalMeasure, ...remote.finalMeasure };
+          }
+
+          const activeNow = getActiveCycle();
+          if (activeNow) {
+            state.activeCycleId = activeNow.id;
+            state.startDate = activeNow.startDate;
+            state.actions = activeNow.actions;
+            state.days = activeNow.days;
+            state.finalMeasure = activeNow.finalMeasure;
+            state.studyMinutesByDate = activeNow.studyMinutesByDate;
           }
           saveState();
           syncRuntime.status = 'connected';
@@ -2952,7 +2997,7 @@
                 <span class="micro-label font-bold text-[#1C46F5]">A28 · ${escapeHtml(activeCycle.name.toUpperCase())}</span>
                 <h2 class="neo-display text-[20px] text-[#131313] mt-0.5">FINAL MEASURE</h2>
               </div>
-              ${state.cycles.length > 1 && !activeCycle.isPrimarySync ? `<button type="button" id="delete-cycle-btn" class="min-h-[44px] px-4 rounded-full border-[1.5px] border-[#1C46F5] text-[#1C46F5] hover:bg-[#EEF2FF] micro-label font-bold cursor-pointer">XÓA ĐỢT</button>` : ''}
+              ${state.cycles.length > 1 && activeCycle.sheetName !== '12-Week Tracker' && activeCycle.id !== 'cycle-1' ? `<button type="button" id="delete-cycle-btn" class="min-h-[44px] px-4 rounded-full border-[1.5px] border-[#1C46F5] text-[#1C46F5] hover:bg-[#EEF2FF] micro-label font-bold cursor-pointer">XÓA ĐỢT</button>` : ''}
             </div>
             <div class="space-y-3.5">
               ${GOAL_META.map(g => `
@@ -2979,8 +3024,12 @@
             </div>
           </div>
         `;
-        document.getElementById('delete-cycle-btn')?.addEventListener('click', () => {
-          if (!confirm(`Xóa "${activeCycle.name}"?`)) return;
+        document.getElementById('delete-cycle-btn')?.addEventListener('click', async () => {
+          if (!confirm(`Xóa "${activeCycle.name}"${activeCycle.sheetName && syncCfg.url ? ` (và tab "${activeCycle.sheetName}" trên Google Sheet)` : ''}?`)) return;
+          if (activeCycle.sheetName && syncCfg.url) {
+            const res = await pushToSheet({ action: 'deleteCycle', sheetName: activeCycle.sheetName });
+            if (!res) return;
+          }
           state.cycles = state.cycles.filter(c => c.id !== activeCycle.id);
           applyCycleToTopLevel(state, state.cycles[0]);
           saveState(); renderAll(); showToast('Đã xóa đợt.');
@@ -3055,11 +3104,32 @@
       cycleSelect.addEventListener('change', e => handleCycleSwitch(e.target.value));
       mobileCycleSelect.addEventListener('change', e => handleCycleSwitch(e.target.value));
 
+      const cycleModalFeedback = document.getElementById('cycle-modal-feedback');
+      const cycleSubmitBtn = document.getElementById('cycle-submit-btn');
+
+      function showCycleFeedback(msg, tone) {
+        if (!cycleModalFeedback) return;
+        cycleModalFeedback.className = `text-xs p-3 rounded-xl border font-semibold ${
+          tone === 'error'
+            ? 'bg-[#EEF2FF] border-[#1C46F5] text-[#1C46F5]'
+            : tone === 'success'
+              ? 'bg-[#D2FF52] border-[#131313] text-[#131313]'
+              : 'bg-[#F7F7F7] border-[#E5E5E5] text-[#131313]'
+        }`;
+        cycleModalFeedback.textContent = msg;
+        cycleModalFeedback.classList.remove('hidden');
+      }
+
       function openCycleModal() {
         const nextNum = state.cycles.length + 1;
         const lastStart = state.cycles[state.cycles.length - 1]?.startDate || TODAY_ISO;
         document.getElementById('new-cycle-name').value = `Đợt ${nextNum} · 12W`;
         document.getElementById('new-cycle-start').value = addDays(lastStart, 84);
+        if (cycleModalFeedback) cycleModalFeedback.classList.add('hidden');
+        if (cycleSubmitBtn) {
+          cycleSubmitBtn.disabled = false;
+          cycleSubmitBtn.textContent = 'Tạo đợt';
+        }
         openAnimatedBackdrop(cycleBackdrop);
         setTimeout(() => document.getElementById('new-cycle-name').focus(), 120);
       }
@@ -3069,19 +3139,105 @@
       document.getElementById('cycle-modal-close').addEventListener('click', closeCycleModal);
       document.getElementById('cycle-modal-cancel').addEventListener('click', closeCycleModal);
       cycleBackdrop.addEventListener('click', e => { if (e.target === cycleBackdrop) closeCycleModal(); });
-      document.getElementById('new-cycle-form').addEventListener('submit', e => {
+      document.getElementById('new-cycle-form').addEventListener('submit', async e => {
         e.preventDefault();
         const name = document.getElementById('new-cycle-name').value.trim();
         const startDate = document.getElementById('new-cycle-start').value;
         const copyActions = document.getElementById('new-cycle-copy').checked;
         if (!name || !startDate) return;
         syncActiveCycleFromTopLevel(state);
+
+        // Connected to Google Sheet -> MUST create real tab via SyncAPI.gs first; NEVER silent local fallback!
+        if (syncCfg.url) {
+          const activeCycle = getActiveCycle();
+          const sourceSheetName = (activeCycle && activeCycle.sheetName) || '12-Week Tracker';
+          if (cycleSubmitBtn) {
+            cycleSubmitBtn.disabled = true;
+            cycleSubmitBtn.textContent = 'Đang tạo trên Sheet...';
+          }
+          showCycleFeedback('Đang tạo tab đợt mới trên Google Sheet...', 'neutral');
+          syncRuntime.inFlight++;
+          renderSyncIndicators();
+          try {
+            const res = await fetch(syncCfg.url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({
+                action: 'createNewCycle',
+                name,
+                startDate,
+                copyActions,
+                sourceSheetName,
+                secret: syncCfg.secret || ''
+              })
+            });
+            let data;
+            try {
+              data = await res.json();
+            } catch {
+              throw new Error(`Phản hồi không phải JSON hợp lệ (HTTP ${res.status}).`);
+            }
+            if (!data || !data.ok || !data.sheetName) {
+              throw new Error((data && data.error) || 'Apps Script không trả về sheetName/cycle hợp lệ.');
+            }
+
+            const remoteCycle = data.cycle || {};
+            const newCycle = {
+              id: remoteCycle.id || `sheet-${data.sheetName}`,
+              name: remoteCycle.name || data.sheetName,
+              sheetName: data.sheetName,
+              isPrimarySync: true,
+              startDate: remoteCycle.startDate || startDate,
+              actions: Array.isArray(remoteCycle.actions) ? remoteCycle.actions : [],
+              days: {},
+              finalMeasure: { g1: '', g2: '', g3: '', ...(remoteCycle.finalMeasure || {}) },
+              studyMinutesByDate: {}
+            };
+
+            syncRuntime.status = 'connected';
+            syncRuntime.lastSync = nowHHMM();
+            syncRuntime.lastError = '';
+
+            const existIdx = state.cycles.findIndex(c => c.sheetName === newCycle.sheetName || c.id === newCycle.id);
+            if (existIdx >= 0) state.cycles[existIdx] = newCycle;
+            else state.cycles.push(newCycle);
+
+            applyCycleToTopLevel(state, newCycle);
+            prevMetrics = { actualPct: 0, timePct: 0, currentStreak: 0, bestStreak: 0, weekScore: 0, totalDoneDays: 0, goals: {} };
+            pendingSwap = { targetId: 'main-workspace', dir: 'up' };
+            saveState();
+            closeCycleModal();
+            renderAll();
+            showToast(`Đã tạo tab "${data.sheetName}" trên Google Sheet!`);
+          } catch (err) {
+            const rawMsg = String(err && err.message ? err.message : err);
+            const hint = /không được hỗ trợ/i.test(rawMsg)
+              ? ' Hãy dán bản SyncAPI.gs mới vào Apps Script rồi Deploy phiên bản mới (Manage deployments → New version).'
+              : '';
+            const fullErr = `Không tạo được đợt trên Google Sheet: ${rawMsg}.${hint}`;
+            syncRuntime.status = 'error';
+            syncRuntime.lastError = rawMsg;
+            showCycleFeedback(fullErr, 'error');
+            showToast(fullErr);
+          } finally {
+            syncRuntime.inFlight = Math.max(0, syncRuntime.inFlight - 1);
+            if (cycleSubmitBtn) {
+              cycleSubmitBtn.disabled = false;
+              cycleSubmitBtn.textContent = 'Tạo đợt';
+            }
+            renderSyncIndicators();
+          }
+          return;
+        }
+
+        // Offline mode (not connected to Sheet)
         const clonedActions = copyActions
           ? state.actions.map((a, idx) => ({ id: `c-${Date.now()}-${idx}`, sheetRow: null, goalId: a.goalId, title: a.title, due: a.due, weeks: emptyWeeks(false) }))
           : [];
         const newCycle = {
           id: `cycle-${Date.now()}`,
           name,
+          sheetName: null,
           isPrimarySync: false,
           startDate,
           actions: clonedActions,
@@ -3096,7 +3252,7 @@
         saveState();
         closeCycleModal();
         renderAll();
-        showToast(`Đã tạo "${name}".`);
+        showToast(`Đã tạo "${name}" (chế độ Offline).`);
       });
 
       // ---- Drawer & Sync Modal ----
