@@ -1,6 +1,6 @@
 // EduTrack 12W — Minimal Network-First Service Worker
 // Always fetches fresh assets from network first; falls back to cache only when offline.
-const CACHE_NAME = 'edutrack-pwa-v3';
+const CACHE_NAME = 'edutrack-pwa-v4';
 
 self.addEventListener('install', event => {
   event.waitUntil(self.skipWaiting());
