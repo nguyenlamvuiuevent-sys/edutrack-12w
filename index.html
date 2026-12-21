@@ -2,19 +2,25 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#1C46F5" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="EduTrack 12W" />
+  <meta name="apple-mobile-web-app-title" content="EduTrack" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>EduTrack 12W — 12-Week Study OS</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='3' width='58' height='58' rx='16' fill='%23F7F7F7' stroke='%23131313' stroke-width='4.5'/%3E%3Cpath d='M13.5 24.5 L21 17.5 L21 44.5 M13 45.5 Q21 42.5 29 45.5' fill='none' stroke='%231C46F5' stroke-width='6.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M32.5 23.5 C34 16.5 48.5 16 49.5 23.5 C50.5 30 40 35 33 45 Q42.5 42 52 45.5' fill='none' stroke='%231C46F5' stroke-width='6.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='3' width='58' height='58' rx='16' fill='%23F7F7F7' stroke='%23131313' stroke-width='4.5'/%3E%3Cpath d='M13.5 24.5 L21 17.5 L21 44.5 M13 45.5 Q21 42.5 29 45.5' fill='none' stroke='%231C46F5' stroke-width='6.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M32.5 23.5 C34 16.5 48.5 16 49.5 23.5 C50.5 30 40 35 33 45 Q42.5 42 52 45.5' fill='none' stroke='%231C46F5' stroke-width='6.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
+      future: {
+        hoverOnlyWhenSupported: true
+      },
       theme: {
         extend: {
           fontFamily: {
@@ -44,18 +50,35 @@
       --surface: #FFFFFF;
       --subtle: #F0F0F0;
       --border: #E5E5E5;
+      --header-height: 0px;
     }
 
     * { box-sizing: border-box; }
-    html, body {
-      max-width: 100%;
-      overflow-x: hidden;
-    }
     html {
       font-family: "Be Vietnam Pro", ui-sans-serif, system-ui, -apple-system, sans-serif;
-      scroll-behavior: smooth;
-      scroll-padding-top: 24px;
+      scroll-behavior: auto;
+      scroll-padding-top: calc(var(--header-height, 0px) + env(safe-area-inset-top, 0px) + 12px);
       -webkit-tap-highlight-color: transparent;
+    }
+    .edu-columns-wrap {
+      overflow-x: clip;
+    }
+    #main-workspace,
+    #analytics-cluster,
+    #active-goal-filter-bar,
+    #view-dashboard,
+    #view-today,
+    #view-matrix,
+    #view-monthly,
+    #view-analytics,
+    #dashboard-week-plan,
+    #today-detail-card,
+    #matrix-mobile-week-bar,
+    #add-action-form,
+    #right-widgets,
+    #right-tasks-widget,
+    .scroll-anchor {
+      scroll-margin-top: calc(var(--header-height, 0px) + env(safe-area-inset-top, 0px) + 12px);
     }
     body {
       margin: 0;
@@ -64,9 +87,32 @@
       color: var(--ink);
       font-size: 14px;
       line-height: 1.45;
+      min-height: 100vh;
       min-height: 100dvh;
       text-rendering: optimizeLegibility;
       -webkit-font-smoothing: antialiased;
+    }
+    html.modal-open,
+    body.modal-open {
+      overflow: hidden !important;
+      overscroll-behavior: none;
+    }
+    img, video, svg {
+      max-width: 100%;
+    }
+    button, a, select, input, textarea, [role="button"], .hm-cell {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .ios-safe-top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: env(safe-area-inset-top, 0px);
+      background: #1C46F5;
+      z-index: 45;
+      pointer-events: none;
     }
     ::selection {
       background: var(--lime);
@@ -126,11 +172,10 @@
       color: #A3A3A3;
       border-radius: 999px;
       min-height: 44px;
-      transition: background-color 150ms ease, color 150ms ease;
+      transition: background-color 150ms ease, color 150ms ease, transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .edu-sidebar-item:hover {
-      color: #FFFFFF;
-      background: rgba(255, 255, 255, 0.08);
+    .edu-sidebar-item:active {
+      transform: scale(0.97);
     }
     .edu-sidebar-item[aria-current="page"] {
       background: #D2FF52;
@@ -143,7 +188,15 @@
 
     /* Mobile Fixed Bottom Bar Nav */
     .mobile-bottom-nav {
-      padding-bottom: max(8px, env(safe-area-inset-bottom));
+      padding-bottom: max(8px, env(safe-area-inset-bottom, 0px));
+      padding-left: max(8px, env(safe-area-inset-left, 0px));
+      padding-right: max(8px, env(safe-area-inset-right, 0px));
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
+    }
+    body.kb-open #mobile-bottom-bar {
+      transform: translate3d(0, 110%, 0);
+      opacity: 0;
+      pointer-events: none;
     }
     .mobile-tab-btn {
       color: #A3A3A3;
@@ -168,7 +221,6 @@
       min-height: 44px;
       transition: border-color 180ms ease;
     }
-    .edu-input:hover { border-color: #131313; }
     .edu-input:focus {
       border-color: #1C46F5;
       outline: none;
@@ -183,7 +235,6 @@
       min-height: 44px;
       transition: background-color 180ms ease, color 180ms ease, transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .edu-btn-primary:hover { background: #262626; }
     .edu-btn-primary:active { transform: scale(0.96); }
 
     .edu-btn-lime {
@@ -194,7 +245,6 @@
       min-height: 44px;
       transition: filter 180ms ease, background-color 180ms ease, transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .edu-btn-lime:hover { filter: brightness(0.95); }
     .edu-btn-lime:active { transform: scale(0.96); }
 
     .edu-btn-cobalt {
@@ -205,7 +255,6 @@
       min-height: 44px;
       transition: opacity 180ms ease, transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .edu-btn-cobalt:hover { opacity: 0.92; }
     .edu-btn-cobalt:active { transform: scale(0.96); }
 
     .edu-btn-secondary {
@@ -216,11 +265,22 @@
       min-height: 44px;
       transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .edu-btn-secondary:hover {
-      background: #F7F7F7;
-      border-color: #131313;
-    }
     .edu-btn-secondary:active { transform: scale(0.96); }
+
+    @media (hover: hover) and (pointer: fine) {
+      .edu-sidebar-item:hover {
+        color: #FFFFFF;
+        background: rgba(255, 255, 255, 0.08);
+      }
+      .edu-input:hover { border-color: #131313; }
+      .edu-btn-primary:hover { background: #262626; }
+      .edu-btn-lime:hover { filter: brightness(0.95); }
+      .edu-btn-cobalt:hover { opacity: 0.92; }
+      .edu-btn-secondary:hover {
+        background: #F7F7F7;
+        border-color: #131313;
+      }
+    }
 
     .neo-press {
       transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -305,6 +365,11 @@
 
     .hm-scroll {
       overflow-x: auto;
+      overscroll-behavior-x: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    .overflow-x-auto {
+      overscroll-behavior-x: contain;
       -webkit-overflow-scrolling: touch;
     }
     .hm-cell {
@@ -325,10 +390,12 @@
         border-radius: 3px;
       }
     }
-    .hm-cell:hover {
-      transform: scale(1.25);
-      z-index: 6;
-      box-shadow: 0 0 0 1.5px #131313;
+    @media (hover: hover) and (pointer: fine) {
+      .hm-cell:hover {
+        transform: scale(1.25);
+        z-index: 6;
+        box-shadow: 0 0 0 1.5px #131313;
+      }
     }
     .hm-cell:active {
       transform: scale(0.94);
@@ -400,9 +467,11 @@
       transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform;
     }
-    .hero-grid:hover .stamp-shell,
-    .stamp-shell:hover {
-      transform: scale(1.06);
+    @media (hover: hover) and (pointer: fine) {
+      .hero-grid:hover .stamp-shell,
+      .stamp-shell:hover {
+        transform: scale(1.06);
+      }
     }
 
     .hand-arrow-svg path {
@@ -463,8 +532,82 @@
     tfoot .sticky-col {
       background: #F7F7F7;
     }
-    tbody tr:hover .sticky-col {
-      background: #F7F7F7;
+    @media (hover: hover) and (pointer: fine) {
+      tbody tr:hover .sticky-col {
+        background: #F7F7F7;
+      }
+    }
+
+    /* Mobile App Polish & iOS Standalone PWA Safeguards (<= 768px — Desktop Untouched) */
+    #drawer-body,
+    #cycle-modal,
+    #delete-cycle-modal,
+    #sync-modal,
+    #left-sidebar {
+      overscroll-behavior-y: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    @media (max-width: 1023px) {
+      .edu-columns-wrap {
+        padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+      }
+      #left-sidebar {
+        overflow-y: auto;
+        padding-top: max(16px, env(safe-area-inset-top, 0px));
+        padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+        padding-left: max(16px, env(safe-area-inset-left, 0px));
+      }
+      #toast-region {
+        bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+        right: max(12px, env(safe-area-inset-right, 0px));
+      }
+    }
+
+    @media (max-width: 768px) {
+      /* Prevent iOS Safari auto-zoom when focusing form fields */
+      input:not([type="checkbox"]):not([type="radio"]),
+      select,
+      textarea {
+        font-size: 16px !important;
+      }
+      .edu-main-shell {
+        padding-top: calc(10px + env(safe-area-inset-top, 0px)) !important;
+        padding-left: max(12px, env(safe-area-inset-left, 0px)) !important;
+        padding-right: max(12px, env(safe-area-inset-right, 0px)) !important;
+      }
+      .hero-grid {
+        border-radius: 22px;
+        padding: 14px !important;
+      }
+      .hero-title {
+        font-size: clamp(1.5rem, 6.4vw, 2.2rem);
+      }
+      .timer-preset-btn,
+      #sidebar-new-cycle-btn,
+      #sidebar-delete-cycle-btn {
+        min-height: 44px;
+      }
+      /* Keep bottom sheets & sticky actions clear of the iOS virtual keyboard */
+      #day-drawer,
+      #cycle-modal,
+      #delete-cycle-modal,
+      #sync-modal {
+        max-height: calc(92dvh - var(--vv-kb-offset, 0px));
+        padding-bottom: max(20px, env(safe-area-inset-bottom, 0px));
+      }
+      #cycle-modal-backdrop,
+      #delete-cycle-modal-backdrop,
+      #sync-modal-backdrop {
+        padding-bottom: var(--vv-kb-offset, 0px);
+      }
+      #day-drawer {
+        bottom: var(--vv-kb-offset, 0px);
+      }
+      #day-drawer-title-bar,
+      .hero-top-actions button {
+        min-height: 44px;
+      }
     }
 
     @keyframes todayPulse {
@@ -491,7 +634,9 @@
   </style>
 </head>
 <body>
-  <div id="app" class="min-h-dvh flex bg-[#F7F7F7] text-[#131313] overflow-x-clip">
+  <!-- Cobalt status-bar backdrop for iOS PWA safe-area-inset-top -->
+  <div class="ios-safe-top-bar" aria-hidden="true"></div>
+  <div id="app" class="min-h-dvh flex bg-[#F7F7F7] text-[#131313]">
     <!-- Mobile Sidebar Backdrop -->
     <div id="mobile-nav-backdrop" class="hidden fixed inset-0 z-40 bg-[#131313]/50 lg:hidden" aria-hidden="true"></div>
 
@@ -584,8 +729,8 @@
     </aside>
 
     <!-- COLUMNS 2 + 3 WRAPPER -->
-    <div class="flex-1 min-w-0 flex flex-col pb-[88px] lg:pb-6">
-      <div class="max-w-[1440px] w-full mx-auto px-3 sm:px-6 lg:px-7 pt-3 sm:pt-5 space-y-5">
+    <div class="edu-columns-wrap flex-1 min-w-0 flex flex-col pb-[88px] lg:pb-6">
+      <div class="edu-main-shell max-w-[1440px] w-full mx-auto px-3 sm:px-6 lg:px-7 pt-3 sm:pt-5 space-y-4 sm:space-y-5">
         <!-- BOLD NEO-EDITORIAL COBALT HERO HEADER (#1C46F5 + grid + spinning stamp + curved arrow) -->
         <header class="hero-grid relative rounded-[24px] sm:rounded-[28px] p-4 sm:p-6 lg:p-7 text-white overflow-hidden">
           <!-- Spinning Circular Stamp SVG (14s spin, scale(1.06) on hover, pointer-events-none on SVGs, hidden < 640px) -->
@@ -621,7 +766,7 @@
             </div>
 
             <!-- Action Pills -->
-            <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+            <div class="hero-top-actions flex items-center gap-1.5 sm:gap-2 flex-wrap">
               <button id="header-today-btn" type="button" title="Hôm nay (phím tắt T)"
                 class="inline-flex items-center gap-1.5 px-3.5 min-h-[44px] rounded-full bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] micro-label font-bold cursor-pointer hover:brightness-95 transition-all">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M2 12h2"/><path d="M20 12h2"/></svg>
@@ -653,8 +798,8 @@
 
             <div class="flex items-center gap-2 w-full md:w-auto">
               <!-- Quick Cycle Switch on Mobile (< lg) -->
-              <div class="lg:hidden flex-1 min-w-[180px]">
-                <select id="mobile-cycle-select" aria-label="Đổi đợt nhanh" class="w-full min-h-[44px] px-3 py-2 rounded-full bg-[#131313] border border-white/25 text-white micro-label font-semibold cursor-pointer"></select>
+              <div class="lg:hidden flex-1 min-w-0">
+                <select id="mobile-cycle-select" aria-label="Đổi đợt nhanh" class="w-full min-h-[44px] px-3 py-2 rounded-full bg-[#131313] border border-white/25 text-white micro-label font-semibold cursor-pointer truncate"></select>
               </div>
               <button id="mobile-new-cycle-btn" type="button" aria-label="Tạo đợt mới" class="lg:hidden w-11 h-11 rounded-full bg-[#D2FF52] border-[1.5px] border-[#131313] text-[#131313] flex items-center justify-center cursor-pointer shrink-0">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
@@ -1357,6 +1502,20 @@
         });
       }
 
+      function syncBodyScrollLock() {
+        const navSidebar = document.getElementById('left-sidebar');
+        const mobileNavOpen = navSidebar && !navSidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024;
+        const anyModalOpen = [
+          document.getElementById('day-drawer-backdrop'),
+          document.getElementById('cycle-modal-backdrop'),
+          document.getElementById('delete-cycle-modal-backdrop'),
+          document.getElementById('sync-modal-backdrop')
+        ].some(el => el && el.classList.contains('is-open'));
+        const locked = Boolean(mobileNavOpen || anyModalOpen);
+        document.documentElement.classList.toggle('modal-open', locked);
+        document.body.classList.toggle('modal-open', locked);
+      }
+
       function openAnimatedBackdrop(backdropEl, panelEl = null) {
         if (!backdropEl) return;
         backdropEl.classList.remove('hidden');
@@ -1364,6 +1523,7 @@
         requestAnimationFrame(() => {
           backdropEl.classList.add('is-open');
           if (panelEl) panelEl.classList.add('is-open');
+          syncBodyScrollLock();
         });
       }
 
@@ -1371,11 +1531,13 @@
         if (!backdropEl) return;
         backdropEl.classList.remove('is-open');
         if (panelEl) panelEl.classList.remove('is-open');
+        syncBodyScrollLock();
         const delay = prefersReducedMotion() ? 0 : 180;
         setTimeout(() => {
           if (!backdropEl.classList.contains('is-open')) {
             backdropEl.classList.add('hidden');
             if (panelEl) panelEl.classList.add('hidden');
+            syncBodyScrollLock();
           }
         }, delay);
       }
@@ -1780,13 +1942,212 @@
         setTimeout(() => el.remove(), 4000);
       }
 
-      // ---- Auto-Focus & Scroll to Today ----
+      // ---- Unified Mobile-Safe Scroll Helper, Week Switcher & Auto-Focus Today ----
+      let activeScrollTimer = null;
+      let activeScrollFallbackTimer = null;
+
+      function getStickyHeaderHeight() {
+        let topOffset = 0;
+        const safeBar = document.querySelector('.ios-safe-top-bar');
+        if (safeBar) {
+          topOffset = Math.max(topOffset, Math.ceil(safeBar.getBoundingClientRect().height || 0));
+        }
+        const headerEl = document.querySelector('header.hero-grid');
+        if (headerEl) {
+          const cs = window.getComputedStyle(headerEl);
+          if (cs.position === 'fixed' || cs.position === 'sticky') {
+            topOffset = Math.max(topOffset, Math.ceil(headerEl.getBoundingClientRect().height || 0));
+          }
+        }
+        document.documentElement.style.setProperty('--header-height', `${topOffset}px`);
+        return topOffset;
+      }
+
+      function isMobileViewport() {
+        return window.innerWidth <= 768 || Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+      }
+
+      function getScrollParent(el) {
+        let cur = el ? el.parentElement : null;
+        while (cur && cur !== document.body && cur !== document.documentElement) {
+          const cs = window.getComputedStyle(cur);
+          const oy = cs.overflowY;
+          if ((oy === 'auto' || oy === 'scroll' || oy === 'overlay') && cur.scrollHeight > cur.clientHeight + 2) {
+            return cur;
+          }
+          cur = cur.parentElement;
+        }
+        return null;
+      }
+
+      function isElementVisible(el) {
+        if (!el || !el.isConnected) return false;
+        if (el.closest('.hidden')) return false;
+        const cs = window.getComputedStyle(el);
+        if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+        const rect = el.getBoundingClientRect();
+        return rect.height > 0 && rect.width > 0;
+      }
+
+      function blurActiveFieldForNav() {
+        const active = document.activeElement;
+        if (!active || active === document.body) return;
+        const tag = active.tagName ? active.tagName.toUpperCase() : '';
+        if (tag === 'SELECT' || tag === 'INPUT' || tag === 'TEXTAREA') {
+          try { active.blur(); } catch (_) {}
+        }
+      }
+
+      function jumpDocumentToY(targetY, useSmooth) {
+        const y = Math.max(0, Math.round(targetY));
+        if (useSmooth) {
+          window.scrollTo({ top: y, left: 0, behavior: 'smooth' });
+          return;
+        }
+        // Guaranteed instant jump for iOS Safari / standalone PWA
+        window.scrollTo(0, y);
+        if (document.documentElement) document.documentElement.scrollTop = y;
+        const curY = window.scrollY || window.pageYOffset || (document.documentElement ? document.documentElement.scrollTop : 0) || 0;
+        if (document.body && Math.abs(curY - y) > 4) {
+          document.body.scrollTop = y;
+        }
+      }
+
+      function scrollToSection(target, offsetExtra = 0) {
+        let tab = null;
+        let resolvedTarget = target;
+        let extra = typeof offsetExtra === 'number' ? offsetExtra : 0;
+        let delayMs = 0;
+        let pulse = false;
+
+        if (target && typeof target === 'object' && !(target instanceof Element) && target !== window) {
+          tab = target.tab || null;
+          resolvedTarget = target.target !== undefined ? target.target : (tab ? `#view-${tab}` : null);
+          extra = typeof target.offsetExtra === 'number' ? target.offsetExtra : extra;
+          delayMs = typeof target.delayMs === 'number' ? target.delayMs : 0;
+          pulse = Boolean(target.pulse);
+        }
+
+        if (activeScrollTimer) { clearTimeout(activeScrollTimer); activeScrollTimer = null; }
+        if (activeScrollFallbackTimer) { clearTimeout(activeScrollFallbackTimer); activeScrollFallbackTimer = null; }
+
+        blurActiveFieldForNav();
+        if (typeof closeMobileNav === 'function') closeMobileNav();
+
+        let switchedTab = false;
+        if (tab && state.activeTab !== tab) {
+          state.activeTab = tab;
+          pendingSwap = { targetId: `view-${tab}`, dir: 'up' };
+          saveState();
+          renderAll();
+          switchedTab = true;
+        }
+
+        const mobileMode = isMobileViewport();
+        const useSmooth = !mobileMode && !prefersReducedMotion();
+
+        const runScroll = () => {
+          const headerHeight = getStickyHeaderHeight();
+          const pad = 12 + extra;
+
+          if (resolvedTarget === 'top' || resolvedTarget === window || resolvedTarget === document.body || resolvedTarget === document.documentElement) {
+            jumpDocumentToY(0, useSmooth);
+            return;
+          }
+
+          const el = typeof resolvedTarget === 'string'
+            ? (document.getElementById(resolvedTarget.replace(/^#/, '')) || document.querySelector(resolvedTarget))
+            : resolvedTarget;
+
+          if (!isElementVisible(el)) {
+            console.warn('[EduTrack scrollToSection] Target not found or hidden:', resolvedTarget);
+            return;
+          }
+
+          const scrollParent = getScrollParent(el);
+          if (scrollParent) {
+            const pRect = scrollParent.getBoundingClientRect();
+            const eRect = el.getBoundingClientRect();
+            const targetTop = Math.max(0, Math.round(eRect.top - pRect.top + scrollParent.scrollTop - pad));
+            if (useSmooth) {
+              scrollParent.scrollTo({ top: targetTop, behavior: 'smooth' });
+            } else {
+              scrollParent.scrollTop = targetTop;
+            }
+          } else {
+            const rect = el.getBoundingClientRect();
+            const scrollEl = document.scrollingElement || document.documentElement;
+            const currentY = window.scrollY || window.pageYOffset || (scrollEl ? scrollEl.scrollTop : 0) || 0;
+            const totalHeight = Math.max(
+              scrollEl ? scrollEl.scrollHeight : 0,
+              document.body ? document.body.scrollHeight : 0
+            );
+            const maxScroll = Math.max(0, totalHeight - window.innerHeight);
+            const targetY = Math.min(maxScroll, Math.max(0, Math.round(rect.top + currentY - headerHeight - pad)));
+            jumpDocumentToY(targetY, useSmooth);
+          }
+
+          if (pulse) {
+            el.classList.remove('today-pulse');
+            void el.offsetWidth;
+            el.classList.add('today-pulse');
+          }
+        };
+
+        // On mobile (iOS Safari), wait 80ms after DOM/tab update then jump deterministically
+        const waitMs = mobileMode ? Math.max(80, delayMs) : (delayMs || (switchedTab ? 45 : 0));
+        if (waitMs > 0) {
+          activeScrollTimer = setTimeout(runScroll, waitMs);
+        } else {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(runScroll);
+          });
+        }
+      }
+
+      function switchWeek(nextWeek, opts = {}) {
+        const clamped = Math.max(1, Math.min(12, Number(nextWeek) || 1));
+        if (clamped === state.selectedWeek && !opts.force) {
+          if (opts.scrollTarget) scrollToSection(opts.scrollTarget, opts.offsetExtra || 0);
+          return;
+        }
+        const prevWeek = state.selectedWeek;
+        state.selectedWeek = clamped;
+        chartHoveredWeek = null;
+
+        if (opts.syncDate !== false) {
+          const range = getWeekRange(state.startDate, clamped - 1);
+          if (opts.pickFirstDay || !range.dates.includes(state.selectedDate)) {
+            state.selectedDate = opts.pickFirstDay
+              ? range.dates[0]
+              : (range.dates.includes(TODAY_ISO) ? TODAY_ISO : range.dates[0]);
+            state.miniCalMonth = state.selectedDate.slice(0, 7);
+          }
+        }
+
+        if (opts.swapTargetId) {
+          pendingSwap = { targetId: opts.swapTargetId, dir: opts.dir || (clamped > prevWeek ? 'next' : 'prev') };
+        }
+
+        saveState();
+        renderAll();
+        requestAnimationFrame(() => scrollHeatmapToActiveWeek());
+
+        if (opts.scrollTarget) {
+          scrollToSection({ target: opts.scrollTarget, offsetExtra: opts.offsetExtra || 0, delayMs: 40 });
+        }
+      }
+
       function scrollHeatmapToActiveWeek() {
         const hmWrap = document.getElementById('hm-scroll-wrap');
         if (!hmWrap) return;
         const wCol = Math.max(0, state.selectedWeek - 1);
-        const targetScroll = Math.max(0, (hmWrap.scrollWidth / 12) * wCol - hmWrap.clientWidth / 3);
-        hmWrap.scrollTo({ left: targetScroll, behavior: 'smooth' });
+        const targetScroll = Math.max(0, Math.round((hmWrap.scrollWidth / 12) * wCol - hmWrap.clientWidth / 3));
+        if (isMobileViewport() || prefersReducedMotion()) {
+          hmWrap.scrollLeft = targetScroll;
+        } else {
+          hmWrap.scrollTo({ left: targetScroll, behavior: 'smooth' });
+        }
       }
 
       function jumpToToday(scrollToTarget = true) {
@@ -1799,19 +2160,45 @@
           saveState();
           renderAll();
           if (scrollToTarget) {
+            requestAnimationFrame(() => scrollHeatmapToActiveWeek());
+
+            const activeView = document.getElementById(`view-${state.activeTab}`);
+            const inViewToday = activeView ? activeView.querySelector('[data-today-focus="true"]') : null;
+            const visibleTodayNodes = Array.from(document.querySelectorAll('[data-today-focus="true"]')).filter(isElementVisible);
+
+            let scrollTarget = null;
+            if (state.activeTab === 'today') {
+              scrollTarget = '#view-today';
+            } else if (state.activeTab === 'monthly' && isElementVisible(inViewToday)) {
+              scrollTarget = inViewToday;
+            } else if (state.activeTab === 'matrix') {
+              scrollTarget = window.innerWidth < 768 ? '#matrix-mobile-week-bar' : '#view-matrix';
+            } else if (state.activeTab === 'dashboard') {
+              scrollTarget = window.innerWidth < 1024 ? '#dashboard-week-plan' : '#view-dashboard';
+            } else {
+              scrollTarget = `#view-${state.activeTab}`;
+            }
+
+            scrollToSection({ target: scrollTarget, delayMs: 40 });
+
             requestAnimationFrame(() => {
-              scrollHeatmapToActiveWeek();
-              const target = document.querySelector('[data-today-focus="true"]');
-              if (target) {
-                target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
-                target.classList.remove('today-pulse');
-                void target.offsetWidth;
-                target.classList.add('today-pulse');
-              }
+              requestAnimationFrame(() => {
+                const pulseTargets = inViewToday && isElementVisible(inViewToday)
+                  ? [inViewToday]
+                  : visibleTodayNodes.slice(0, 1);
+                pulseTargets.forEach(node => {
+                  node.classList.remove('today-pulse');
+                  void node.offsetWidth;
+                  node.classList.add('today-pulse');
+                });
+              });
             });
           }
         } else {
           showToast(`${getActiveCycle().name} · ${status.label}`);
+          if (scrollToTarget) {
+            scrollToSection(window.innerWidth < 1024 ? '#main-workspace' : 'top');
+          }
         }
       }
 
@@ -2007,6 +2394,9 @@
             state.goalFilter = state.goalFilter === gId ? 'all' : gId;
             saveState();
             renderAll();
+            if (window.innerWidth < 1024 && state.goalFilter !== 'all') {
+              scrollToSection('#active-goal-filter-bar', 4);
+            }
           });
         });
 
@@ -2034,9 +2424,7 @@
             pendingSwap = { targetId: 'view-today', dir: 'up' };
             saveState();
             renderAll();
-            requestAnimationFrame(() => {
-              document.getElementById('view-today')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            });
+            scrollToSection({ target: '#view-today', delayMs: 45 });
           });
         });
 
@@ -2203,6 +2591,9 @@
             if (wi >= 0) state.selectedWeek = wi + 1;
             saveState();
             renderAll();
+            if (window.innerWidth < 1280) {
+              scrollToSection('#right-tasks-widget', 4);
+            }
           });
         });
 
@@ -2581,7 +2972,7 @@
               </div>
             </div>
 
-            <div class="lg:col-span-5 edu-card p-4 sm:p-5 flex flex-col space-y-3">
+            <div id="dashboard-week-plan" class="lg:col-span-5 edu-card p-4 sm:p-5 flex flex-col space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <h2 class="neo-display text-[18px] text-[#131313]">PLAN <span class="text-[#1C46F5]">W${pad2(state.selectedWeek)}</span></h2>
                 <button type="button" data-jump-tab="matrix" class="micro-label font-bold text-[#1C46F5] hover:underline cursor-pointer min-h-[36px] px-1">MA TRẬN →</button>
@@ -2654,15 +3045,10 @@
             });
             el.addEventListener('click', () => {
               const wNum = Number(el.dataset.chartWeek);
-              state.selectedWeek = wNum;
-              chartHoveredWeek = null;
-              const range = getWeekRange(state.startDate, wNum - 1);
-              if (!range.dates.includes(state.selectedDate)) {
-                state.selectedDate = range.dates.includes(TODAY_ISO) ? TODAY_ISO : range.dates[0];
-                state.miniCalMonth = state.selectedDate.slice(0, 7);
-              }
-              saveState();
-              renderAll();
+              switchWeek(wNum, {
+                force: true,
+                scrollTarget: window.innerWidth < 1024 ? '#dashboard-week-plan' : null
+              });
             });
           });
         }
@@ -2687,7 +3073,13 @@
         });
 
         container.querySelectorAll('[data-jump-tab]').forEach(btn => {
-          btn.addEventListener('click', () => { state.activeTab = btn.dataset.jumpTab; saveState(); renderAll(); });
+          btn.addEventListener('click', () => {
+            const targetTab = btn.dataset.jumpTab;
+            scrollToSection({
+              tab: targetTab,
+              target: window.innerWidth < 1024 ? `#view-${targetTab}` : 'top'
+            });
+          });
         });
       }
 
@@ -2744,7 +3136,7 @@
             </div>
           </div>
 
-          <div class="edu-card p-4 sm:p-5">
+          <div id="today-detail-card" class="edu-card p-4 sm:p-5">
             ${renderDayDetailHTML(state.selectedDate)}
           </div>
         `;
@@ -2755,9 +3147,30 @@
           state.miniCalMonth = state.selectedDate.slice(0, 7);
           saveState();
           renderAll();
+          if (window.innerWidth < 768) {
+            scrollToSection('#today-detail-card', 4);
+          }
         }));
-        document.getElementById('prev-week-btn')?.addEventListener('click', () => { if (state.selectedWeek > 1) { state.selectedWeek--; state.selectedDate = getWeekRange(state.startDate, state.selectedWeek - 1).dates[0]; state.miniCalMonth = state.selectedDate.slice(0, 7); pendingSwap = { targetId: 'view-today', dir: 'prev' }; saveState(); renderAll(); } });
-        document.getElementById('next-week-btn')?.addEventListener('click', () => { if (state.selectedWeek < 12) { state.selectedWeek++; state.selectedDate = getWeekRange(state.startDate, state.selectedWeek - 1).dates[0]; state.miniCalMonth = state.selectedDate.slice(0, 7); pendingSwap = { targetId: 'view-today', dir: 'next' }; saveState(); renderAll(); } });
+        document.getElementById('prev-week-btn')?.addEventListener('click', () => {
+          if (state.selectedWeek > 1) {
+            switchWeek(state.selectedWeek - 1, {
+              pickFirstDay: true,
+              swapTargetId: 'view-today',
+              dir: 'prev',
+              scrollTarget: window.innerWidth < 1024 ? '#view-today' : null
+            });
+          }
+        });
+        document.getElementById('next-week-btn')?.addEventListener('click', () => {
+          if (state.selectedWeek < 12) {
+            switchWeek(state.selectedWeek + 1, {
+              pickFirstDay: true,
+              swapTargetId: 'view-today',
+              dir: 'next',
+              scrollTarget: window.innerWidth < 1024 ? '#view-today' : null
+            });
+          }
+        });
         document.getElementById('jump-today-btn')?.addEventListener('click', () => jumpToToday(true));
       }
 
@@ -2905,7 +3318,7 @@
 
           <!-- MOBILE WEEKLY CARDS (< md): Zero 12-column table squeeze! -->
           <div class="md:hidden space-y-4">
-            <div class="edu-card p-3.5 flex items-center justify-between gap-2 bg-[#131313] text-white border-[#131313]">
+            <div id="matrix-mobile-week-bar" class="edu-card p-3.5 flex items-center justify-between gap-2 bg-[#131313] text-white border-[#131313]">
               <button type="button" id="matrix-prev-week" ${state.selectedWeek <= 1 ? 'disabled' : ''} aria-label="Tuần trước" class="w-11 h-11 rounded-full bg-white/15 text-white flex items-center justify-center disabled:opacity-30 cursor-pointer shrink-0">
                 ${ICONS.chevronLeft}
               </button>
@@ -2965,10 +3378,24 @@
         `;
 
         document.getElementById('matrix-prev-week')?.addEventListener('click', () => {
-          if (state.selectedWeek > 1) { state.selectedWeek--; pendingSwap = { targetId: 'matrix-mobile-cards-wrap', dir: 'prev' }; saveState(); renderAll(); }
+          if (state.selectedWeek > 1) {
+            switchWeek(state.selectedWeek - 1, {
+              syncDate: false,
+              swapTargetId: 'matrix-mobile-cards-wrap',
+              dir: 'prev',
+              scrollTarget: '#matrix-mobile-week-bar'
+            });
+          }
         });
         document.getElementById('matrix-next-week')?.addEventListener('click', () => {
-          if (state.selectedWeek < 12) { state.selectedWeek++; pendingSwap = { targetId: 'matrix-mobile-cards-wrap', dir: 'next' }; saveState(); renderAll(); }
+          if (state.selectedWeek < 12) {
+            switchWeek(state.selectedWeek + 1, {
+              syncDate: false,
+              swapTargetId: 'matrix-mobile-cards-wrap',
+              dir: 'next',
+              scrollTarget: '#matrix-mobile-week-bar'
+            });
+          }
         });
         document.getElementById('start-date-input')?.addEventListener('change', e => {
           if (!e.target.value) return;
@@ -2976,8 +3403,24 @@
           pushToSheet({ action: 'updateStartDate', startDate: state.startDate });
           renderAll();
         });
-        container.querySelectorAll('[data-goal-filter]').forEach(b => b.addEventListener('click', () => { state.goalFilter = b.dataset.goalFilter; saveState(); renderAll(); }));
-        document.getElementById('toggle-add-action-btn')?.addEventListener('click', () => { document.getElementById('add-action-form')?.classList.toggle('hidden'); document.getElementById('new-action-title')?.focus(); });
+        container.querySelectorAll('[data-goal-filter]').forEach(b => b.addEventListener('click', () => {
+          state.goalFilter = b.dataset.goalFilter;
+          saveState();
+          renderAll();
+          if (window.innerWidth < 768) scrollToSection('#matrix-mobile-week-bar', 4);
+        }));
+        document.getElementById('toggle-add-action-btn')?.addEventListener('click', () => {
+          const form = document.getElementById('add-action-form');
+          if (!form) return;
+          const willShow = form.classList.contains('hidden');
+          form.classList.toggle('hidden');
+          if (willShow) {
+            scrollToSection('#add-action-form', 6);
+            setTimeout(() => {
+              try { document.getElementById('new-action-title')?.focus({ preventScroll: true }); } catch (_) {}
+            }, 180);
+          }
+        });
         document.getElementById('add-action-form')?.addEventListener('submit', async e => {
           e.preventDefault();
           const f = e.target, title = f.elements.title.value.trim(), goalId = f.elements.goalId.value, due = f.elements.due.value.trim() || 'Each week';
@@ -3086,7 +3529,12 @@
             `).join('')}
           </div>
         `;
-        container.querySelectorAll('[data-select-month]').forEach(b => b.addEventListener('click', () => { state.selectedMonth = b.dataset.selectMonth; saveState(); renderMonthlyView(); }));
+        container.querySelectorAll('[data-select-month]').forEach(b => b.addEventListener('click', () => {
+          state.selectedMonth = b.dataset.selectMonth;
+          saveState();
+          renderMonthlyView();
+          if (window.innerWidth < 1024) scrollToSection('#view-monthly', 0);
+        }));
         container.querySelectorAll('[data-open-drawer]').forEach(b => b.addEventListener('click', () => openDayDrawer(b.dataset.openDrawer)));
       }
 
@@ -3203,6 +3651,8 @@
       }
 
       function handleCycleSwitch(targetId) {
+        blurActiveFieldForNav();
+        if (typeof closeMobileNav === 'function') closeMobileNav();
         syncActiveCycleFromTopLevel(state);
         const target = state.cycles.find(c => c.id === targetId);
         if (!target) return;
@@ -3214,8 +3664,12 @@
         saveState();
         renderAll();
         const st = getCycleRangeStatus(state.startDate);
-        if (st.state === 'active') jumpToToday(true);
-        else showToast(`${target.name} · ${st.label}`);
+        if (st.state === 'active') {
+          jumpToToday(true);
+        } else {
+          showToast(`${target.name} · ${st.label}`);
+          scrollToSection({ target: window.innerWidth < 1024 ? '#main-workspace' : 'top', delayMs: 45 });
+        }
       }
       cycleSelect.addEventListener('change', e => handleCycleSwitch(e.target.value));
       mobileCycleSelect.addEventListener('change', e => handleCycleSwitch(e.target.value));
@@ -3679,11 +4133,93 @@
       // Mobile Sidebar Drawer
       const sidebar = document.getElementById('left-sidebar');
       const mBackdrop = document.getElementById('mobile-nav-backdrop');
-      function openMobileNav() { sidebar.classList.remove('-translate-x-full'); mBackdrop.classList.remove('hidden'); }
-      function closeMobileNav() { sidebar.classList.add('-translate-x-full'); mBackdrop.classList.add('hidden'); }
+      function openMobileNav() {
+        sidebar.classList.remove('-translate-x-full');
+        mBackdrop.classList.remove('hidden');
+        syncBodyScrollLock();
+      }
+      function closeMobileNav() {
+        sidebar.classList.add('-translate-x-full');
+        mBackdrop.classList.add('hidden');
+        syncBodyScrollLock();
+      }
       document.getElementById('mobile-nav-open').addEventListener('click', openMobileNav);
       document.getElementById('mobile-nav-close').addEventListener('click', closeMobileNav);
       mBackdrop.addEventListener('click', closeMobileNav);
+
+      // Mobile Virtual Keyboard (visualViewport) Handling
+      function initMobileKeyboardUX() {
+        let baseH = Math.max(window.innerHeight, window.visualViewport ? window.visualViewport.height : window.innerHeight);
+
+        const syncKb = () => {
+          const isMobile = window.innerWidth <= 768;
+          const vv = window.visualViewport;
+          const vvH = vv ? vv.height : window.innerHeight;
+          const vvTop = vv ? vv.offsetTop : 0;
+          const active = document.activeElement;
+          const tag = active && active.tagName ? active.tagName.toUpperCase() : '';
+          const inputFocused = ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag);
+          if (!inputFocused && vvH > baseH) baseH = vvH;
+
+          const drop = Math.max(0, baseH - vvH);
+          const rawBottom = Math.max(0, Math.round(window.innerHeight - vvH - vvTop));
+          const isOpen = isMobile && inputFocused && (drop > 110 || rawBottom > 110);
+
+          document.body.classList.toggle('kb-open', isOpen);
+          document.documentElement.style.setProperty('--vv-kb-offset', isOpen ? `${Math.max(rawBottom, Math.round(drop))}px` : '0px');
+        };
+
+        document.addEventListener('focusin', e => {
+          const el = e.target;
+          const tag = el && el.tagName ? el.tagName.toUpperCase() : '';
+          if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) {
+            syncKb();
+            if (tag !== 'SELECT' && window.innerWidth <= 768 && typeof el.scrollIntoView === 'function') {
+              setTimeout(() => {
+                syncKb();
+                if (document.activeElement === el) {
+                  try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
+                }
+              }, 240);
+            }
+          }
+        });
+        document.addEventListener('focusout', () => {
+          setTimeout(() => {
+            const active = document.activeElement;
+            const tag = active && active.tagName ? active.tagName.toUpperCase() : '';
+            if (!['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) {
+              document.body.classList.remove('kb-open');
+              document.documentElement.style.setProperty('--vv-kb-offset', '0px');
+              baseH = Math.max(window.innerHeight, window.visualViewport ? window.visualViewport.height : window.innerHeight);
+            } else {
+              syncKb();
+            }
+          }, 120);
+        });
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener('resize', syncKb);
+          window.visualViewport.addEventListener('scroll', syncKb);
+        }
+        window.addEventListener('resize', () => {
+          syncKb();
+          syncBodyScrollLock();
+        });
+      }
+      initMobileKeyboardUX();
+
+      // Register Minimal Network-First Service Worker (HTTPS or localhost only)
+      if ('serviceWorker' in navigator) {
+        const isSecureOrigin =
+          window.location.protocol === 'https:' ||
+          window.location.hostname === 'localhost' ||
+          window.location.hostname === '127.0.0.1';
+        if (isSecureOrigin) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
+          });
+        }
+      }
 
       // Search input
       document.getElementById('global-search')?.addEventListener('input', e => {
@@ -3703,14 +4239,20 @@
 
       document.querySelectorAll('[data-nav-tab]').forEach(btn => {
         btn.addEventListener('click', () => {
-          if (state.activeTab !== btn.dataset.navTab) {
-            pendingSwap = { targetId: `view-${btn.dataset.navTab}`, dir: 'up' };
+          const nextTab = btn.dataset.navTab;
+          const isMobileLayout = window.innerWidth < 1024;
+          const switched = state.activeTab !== nextTab;
+          if (switched) {
+            pendingSwap = { targetId: `view-${nextTab}`, dir: 'up' };
           }
-          state.activeTab = btn.dataset.navTab;
+          state.activeTab = nextTab;
           saveState();
           closeMobileNav();
           renderAll();
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          scrollToSection({
+            target: (!isMobileLayout || nextTab === 'dashboard') ? 'top' : `#view-${nextTab}`,
+            delayMs: switched ? 45 : 0
+          });
         });
       });
 

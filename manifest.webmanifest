@@ -1,0 +1,31 @@
+{
+  "name": "EduTrack 12W — 12-Week Study OS",
+  "short_name": "EduTrack",
+  "description": "Ứng dụng theo dõi kế hoạch học tập 12 tuần và đồng bộ 2 chiều Google Sheets.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F7F7F7",
+  "theme_color": "#1C46F5",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
